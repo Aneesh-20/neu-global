@@ -167,11 +167,7 @@ export async function exportSailingSchedulePdf(
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7.6);
     doc.setTextColor(71, 85, 105);
-    doc.text(
-      `Office: ${siteConfig.contact.address}   ·   Tel / WhatsApp: ${siteConfig.contact.phone}`,
-      infoX,
-      20
-    );
+    doc.text(`Office: ${siteConfig.contact.address}`, infoX, 20);
 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(7.6);
@@ -186,7 +182,7 @@ export async function exportSailingSchedulePdf(
     doc.setFontSize(7.4);
     doc.setTextColor(71, 85, 105);
     doc.text(
-      `www.nue-global.in   ·   Branches: ${siteConfig.contact.branchesLabel}`,
+      `Tel / WhatsApp: ${siteConfig.contact.phone}   ·   www.nue-global.in   ·   Branches: ${siteConfig.contact.branchesLabel}`,
       infoX,
       30
     );
