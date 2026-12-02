@@ -12,7 +12,6 @@ import {
   PackageCheck,
   PlaneTakeoff,
   Route,
-  Search,
   ShieldCheck,
   Ship,
   Truck,
@@ -180,8 +179,8 @@ export default function HomePage() {
                 href="/track-shipment"
                 className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:border-white/50 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008CE6]"
               >
-                <Search className="h-4 w-4" aria-hidden="true" />
-                Track Shipment
+                <Ship className="h-4 w-4" aria-hidden="true" />
+                Sailing Schedule
               </Link>
             </div>
 

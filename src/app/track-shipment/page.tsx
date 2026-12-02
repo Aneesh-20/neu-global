@@ -5,20 +5,20 @@ import { PageHeader } from "@/components/PageHeader";
 import { TrackingPortal } from "@/components/TrackingPortal";
 
 export const metadata: Metadata = {
-  title: "Track Shipment",
-  description: `Track international freight bookings, Bills of Lading, and Air Waybills via the ${siteConfig.companyName} tracking portal.`,
+  title: "Sailing Schedule",
+  description: `Search ocean sailing schedules by origin and destination or track international freight bookings via ${siteConfig.companyName}.`,
 };
 
 export default function TrackShipmentPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Shipment & Route Visibility"
-        title="Track by Origin & Destination or Booking ID"
+        eyebrow="Ocean Freight & Route Visibility"
+        title="Sailing Schedule & Route Lookup"
         description="Enter an Origin and Destination port to inspect all active vessel schedules, CFS cutoffs, ETD/ETA, and matching shipments—or look up a specific Booking, B/L, or AWB number."
-        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Track Shipment" }]}
-        actionLabel="Need Assistance?"
-        actionHref="/contact"
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Sailing Schedule" }]}
+        actionLabel="View All Sailings"
+        actionHref="/schedule"
       />
 
       <section className="bg-[#F6F8FB] py-16 sm:py-20">

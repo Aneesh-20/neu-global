@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, ArrowUpRight, Search } from "lucide-react";
+import { Menu, X, ArrowUpRight, Ship } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { BrandLogo } from "./BrandLogo";
 
@@ -99,8 +99,8 @@ export function Navbar() {
                 : "border-white/30 bg-white/10 text-white backdrop-blur-sm hover:border-white/60 hover:bg-white/20"
             }`}
           >
-            <Search className="h-3.5 w-3.5" aria-hidden="true" />
-            Track Shipment
+            <Ship className="h-3.5 w-3.5" aria-hidden="true" />
+            Sailing Schedule
           </Link>
           <Link
             href="/request-quote"
@@ -167,7 +167,7 @@ export function Navbar() {
               href="/track-shipment"
               className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-semibold text-[#0B1D3A] hover:bg-slate-50"
             >
-              Track Shipment
+              Sailing Schedule
             </Link>
             <Link
               href="/request-quote"

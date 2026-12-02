@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, Ship } from "lucide-react";
 
 interface CtaBannerProps {
   title?: string;
@@ -41,8 +41,8 @@ export function CtaBanner({
               href="/track-shipment"
               className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/5 px-5 py-3.5 text-sm font-semibold text-white transition hover:border-white/50 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008CE6]"
             >
-              <Search className="h-4 w-4" aria-hidden="true" />
-              Track Shipment
+              <Ship className="h-4 w-4" aria-hidden="true" />
+              Sailing Schedule
             </Link>
           </div>
         </div>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Search } from "lucide-react";
+import { ArrowUpRight, Ship } from "lucide-react";
 
 export function MobileStickyCta() {
   const pathname = usePathname();
@@ -15,8 +15,8 @@ export function MobileStickyCta() {
           href="/track-shipment"
           className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-[#0B1D3A] transition hover:bg-slate-50"
         >
-          <Search className="h-3.5 w-3.5" aria-hidden="true" />
-          Track
+          <Ship className="h-3.5 w-3.5" aria-hidden="true" />
+          Schedule
         </Link>
         <Link
           href="/request-quote"
