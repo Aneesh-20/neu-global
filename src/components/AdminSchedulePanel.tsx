@@ -18,6 +18,9 @@ import type { ScheduleRecord } from "@/lib/schedule-store";
 
 export function AdminSchedulePanel() {
   const [schedules, setSchedules] = useState<ScheduleRecord[]>([]);
+  const [storageMode, setStorageMode] = useState<"redis" | "local-file" | "read-only" | null>(
+    null
+  );
   const [loadingList, setLoadingList] = useState(true);
   const [subTab, setSubTab] = useState<"csv" | "single">("csv");
   const [searchFilter, setSearchFilter] = useState("");
@@ -50,6 +53,7 @@ export function AdminSchedulePanel() {
       .then((data) => {
         if (active && data && Array.isArray(data.schedules)) {
           setSchedules(data.schedules);
+          if (data.storageMode) setStorageMode(data.storageMode);
         }
       })
       .finally(() => {
@@ -172,14 +176,18 @@ export function AdminSchedulePanel() {
   }
 
   async function handleDelete(id: string) {
+    setBanner("");
+    setErrorMsg("");
     const res = await fetch("/api/admin/schedules", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "delete", id }),
     });
+    const data = await res.json();
     if (res.ok) {
-      const data = await res.json();
       setSchedules(data.schedules || []);
+    } else {
+      setErrorMsg(data?.error || "Could not remove sailing row.");
     }
   }
 
@@ -197,10 +205,25 @@ export function AdminSchedulePanel() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#008CE6]">
-            Active Ocean Rotations
-          </p>
-          <h3 className="font-display text-lg font-bold text-[#0B1D3A]">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#008CE6]">
+              Active Ocean Rotations
+            </p>
+            {storageMode === "redis" ? (
+              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                Cloud DB Connected (Live Saves Active)
+              </span>
+            ) : storageMode === "local-file" ? (
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                Local File Store
+              </span>
+            ) : storageMode === "read-only" ? (
+              <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200">
+                Needs Upstash Redis Connection in Vercel
+              </span>
+            ) : null}
+          </div>
+          <h3 className="mt-0.5 font-display text-lg font-bold text-[#0B1D3A]">
             {schedules.length} Sailing{schedules.length === 1 ? "" : "s"} Visible on Website
           </h3>
         </div>

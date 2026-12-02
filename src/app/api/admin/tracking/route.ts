@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
+import {
+  CloudStorageUnconfiguredError,
+  getStorageBackendMode,
+} from "@/lib/cloud-store";
 import { parseWeeklyTrackingCsv } from "@/lib/csv-tracking";
 import {
   deleteShipment,
@@ -14,7 +18,7 @@ export async function GET() {
   }
 
   const shipments = await listLiveShipments();
-  return NextResponse.json({ shipments });
+  return NextResponse.json({ shipments, storageMode: getStorageBackendMode() });
 }
 
 export async function POST(request: Request) {
@@ -80,7 +84,10 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json({ error: "Unknown action." }, { status: 400 });
-  } catch {
+  } catch (err: unknown) {
+    if (err instanceof CloudStorageUnconfiguredError) {
+      return NextResponse.json({ error: err.message }, { status: 503 });
+    }
     return NextResponse.json(
       { error: "Failed to process tracking update." },
       { status: 500 }

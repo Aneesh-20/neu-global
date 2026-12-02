@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
+import {
+  CloudStorageUnconfiguredError,
+  getStorageBackendMode,
+} from "@/lib/cloud-store";
 import { parseSailingScheduleCsv, type ScheduleInput } from "@/lib/csv-schedule";
 import {
   deleteSchedule,
@@ -12,7 +16,7 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const schedules = await listSchedules();
-  return NextResponse.json({ schedules });
+  return NextResponse.json({ schedules, storageMode: getStorageBackendMode() });
 }
 
 export async function POST(request: Request) {
@@ -74,7 +78,10 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json({ error: "Unknown action." }, { status: 400 });
-  } catch {
+  } catch (err: unknown) {
+    if (err instanceof CloudStorageUnconfiguredError) {
+      return NextResponse.json({ error: err.message }, { status: 503 });
+    }
     return NextResponse.json(
       { error: "Failed to update sailing schedules." },
       { status: 500 }

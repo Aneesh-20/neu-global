@@ -1,6 +1,6 @@
-import { promises as fs } from "node:fs";
 import path from "node:path";
 import { sampleShipments, type TrackingEvent } from "@/data/logistics";
+import { readCloudOrFileJson, writeCloudOrFileJson } from "@/lib/cloud-store";
 
 export type ShipmentMode =
   | "Ocean Freight"
@@ -38,24 +38,14 @@ export interface TrackingLookupResult {
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const DATA_FILE = path.join(DATA_DIR, "shipments.json");
+const SHIPMENTS_REDIS_KEY = "nue:shipments:v1";
 
 async function ensureStore(): Promise<ShipmentRecord[]> {
-  try {
-    const raw = await fs.readFile(DATA_FILE, "utf8");
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as ShipmentRecord[]) : [];
-  } catch (err: unknown) {
-    const code = (err as { code?: string })?.code;
-    if (code === "ENOENT" || code === "EROFS" || code === "EACCES") {
-      return [];
-    }
-    throw err;
-  }
+  return readCloudOrFileJson<ShipmentRecord>(SHIPMENTS_REDIS_KEY, DATA_FILE);
 }
 
 async function writeStore(records: ShipmentRecord[]): Promise<void> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  await fs.writeFile(DATA_FILE, JSON.stringify(records, null, 2), "utf8");
+  await writeCloudOrFileJson(SHIPMENTS_REDIS_KEY, DATA_FILE, records);
 }
 
 export async function listLiveShipments(): Promise<ShipmentRecord[]> {

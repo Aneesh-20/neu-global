@@ -1,6 +1,6 @@
-import { promises as fs } from "node:fs";
 import path from "node:path";
 import type { ScheduleInput } from "@/lib/csv-schedule";
+import { readCloudOrFileJson, writeCloudOrFileJson } from "@/lib/cloud-store";
 
 export interface ScheduleRecord {
   id: string;
@@ -17,6 +17,7 @@ export interface ScheduleRecord {
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const SCHEDULE_FILE = path.join(DATA_DIR, "schedules.json");
+const SCHEDULE_REDIS_KEY = "nue:schedules:v1";
 
 function makeScheduleKey(item: Pick<ScheduleInput, "pol" | "pod" | "vesselVoyage">): string {
   return [
@@ -29,22 +30,11 @@ function makeScheduleKey(item: Pick<ScheduleInput, "pol" | "pod" | "vesselVoyage
 }
 
 async function ensureScheduleStore(): Promise<ScheduleRecord[]> {
-  try {
-    const raw = await fs.readFile(SCHEDULE_FILE, "utf8");
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as ScheduleRecord[]) : [];
-  } catch (err: unknown) {
-    const code = (err as { code?: string })?.code;
-    if (code === "ENOENT" || code === "EROFS" || code === "EACCES") {
-      return [];
-    }
-    throw err;
-  }
+  return readCloudOrFileJson<ScheduleRecord>(SCHEDULE_REDIS_KEY, SCHEDULE_FILE);
 }
 
 async function writeScheduleStore(records: ScheduleRecord[]): Promise<void> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  await fs.writeFile(SCHEDULE_FILE, JSON.stringify(records, null, 2), "utf8");
+  await writeCloudOrFileJson(SCHEDULE_REDIS_KEY, SCHEDULE_FILE, records);
 }
 
 export async function listSchedules(): Promise<ScheduleRecord[]> {

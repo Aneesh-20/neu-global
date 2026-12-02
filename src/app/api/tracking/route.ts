@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { sampleShipments } from "@/data/logistics";
 import { listSchedules } from "@/lib/schedule-store";
 import { listLiveShipments, lookupShipment, type ShipmentRecord } from "@/lib/tracking-store";
@@ -9,6 +9,7 @@ export interface RouteShipmentHit {
 }
 
 export async function GET(request: Request) {
+  await connection();
   const { searchParams } = new URL(request.url);
   const id = (searchParams.get("id") || "").trim();
   const origin = (searchParams.get("origin") || "").trim();
