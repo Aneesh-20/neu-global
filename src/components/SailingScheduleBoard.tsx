@@ -427,7 +427,7 @@ export function SailingScheduleBoard({
                 ) : (
                   <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
-                {directionTab === "export" ? "Export Export PDF" : "Export Import PDF"}
+                Export PDF
               </button>
             ) : null}
             <Link
