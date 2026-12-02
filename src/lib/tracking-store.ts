@@ -46,9 +46,7 @@ async function ensureStore(): Promise<ShipmentRecord[]> {
     return Array.isArray(parsed) ? (parsed as ShipmentRecord[]) : [];
   } catch (err: unknown) {
     const code = (err as { code?: string })?.code;
-    if (code === "ENOENT") {
-      await fs.mkdir(DATA_DIR, { recursive: true });
-      await fs.writeFile(DATA_FILE, "[]", "utf8");
+    if (code === "ENOENT" || code === "EROFS" || code === "EACCES") {
       return [];
     }
     throw err;

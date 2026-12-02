@@ -33,9 +33,7 @@ async function ensureScheduleStore(): Promise<ScheduleRecord[]> {
     return Array.isArray(parsed) ? (parsed as ScheduleRecord[]) : [];
   } catch (err: unknown) {
     const code = (err as { code?: string })?.code;
-    if (code === "ENOENT") {
-      await fs.mkdir(DATA_DIR, { recursive: true });
-      await fs.writeFile(SCHEDULE_FILE, "[]", "utf8");
+    if (code === "ENOENT" || code === "EROFS" || code === "EACCES") {
       return [];
     }
     throw err;
