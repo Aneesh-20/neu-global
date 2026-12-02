@@ -492,7 +492,7 @@ export function TrackingPortal() {
                     {importLanes.length > 0 ? (
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="mr-1 rounded bg-[#0398F0]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0277C2]">
-                          Import Lanes
+                          Import Schedule
                         </span>
                         {importLanes.map((r) => {
                           const active =
@@ -523,7 +523,7 @@ export function TrackingPortal() {
                     {exportLanes.length > 0 ? (
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="mr-1 rounded bg-[#04A6A8]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#037577]">
-                          Export Lanes
+                          Export Schedule
                         </span>
                         {exportLanes.map((r) => {
                           const active =
