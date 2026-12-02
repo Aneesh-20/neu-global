@@ -34,11 +34,11 @@ const DEFAULT_ACTIVE_LANES = [
   { origin: "LONDON GATEWAY", destination: "CHENNAI" },
   { origin: "ROTTERDAM", destination: "CHENNAI" },
   { origin: "NEW YORK", destination: "CHENNAI" },
-  { origin: "SHEKOU", destination: "CHENNAI" },
-  { origin: "SHENZHEN", destination: "CHENNAI" },
-  { origin: "GUANGZHOU", destination: "CHENNAI" },
-  { origin: "HO CHI MINH CITY", destination: "CHENNAI" },
-  { origin: "BANGKOK", destination: "CHENNAI" },
+  { origin: "CHENNAI", destination: "COLOMBO" },
+  { origin: "CHENNAI", destination: "SINGAPORE" },
+  { origin: "CHENNAI", destination: "PORT KLANG" },
+  { origin: "CHENNAI", destination: "ROTTERDAM" },
+  { origin: "CHENNAI", destination: "HAMBURG" },
 ];
 
 const MODE_ICON = {
@@ -685,62 +685,97 @@ export function TrackingPortal() {
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm">
-                    <thead className="border-b border-slate-200 bg-[#F2F6FC] text-xs uppercase tracking-wider text-[#042D6E]">
-                      <tr>
-                        <th className="px-4 py-3.5 font-semibold">POL</th>
-                        <th className="px-4 py-3.5 font-semibold">POD</th>
-                        <th className="px-4 py-3.5 font-semibold">Vessel / Voyage</th>
-                        <th className="px-4 py-3.5 font-semibold">CFS (Closing)</th>
-                        <th className="px-4 py-3.5 font-semibold">ETD</th>
-                        <th className="px-4 py-3.5 font-semibold">ETA</th>
-                        <th className="px-4 py-3.5 text-right font-semibold">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {routeSchedules.map((row) => (
-                        <tr key={row.id} className="hover:bg-[#F7FAFF] transition-colors">
-                          <td className="whitespace-nowrap px-4 py-3.5 font-semibold text-[#042D6E]">
-                            <span className="inline-flex items-center gap-1.5">
-                              <Anchor className="h-3.5 w-3.5 text-[#0398F0]" />
-                              {row.pol}
-                            </span>
-                          </td>
-                          <td className="whitespace-nowrap px-4 py-3.5 font-semibold text-[#042D6E]">
-                            {row.pod}
-                          </td>
-                          <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-semibold text-[#042D6E]">
-                            {row.vesselVoyage}
-                          </td>
-                          <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-[#9A5B00]">
-                            <span className="inline-flex items-center gap-1 rounded-md bg-[#FBA403]/15 px-2.5 py-0.5 font-semibold ring-1 ring-[#FBA403]/40">
-                              <Calendar className="h-3 w-3 text-[#D48400]" />
-                              {row.cfsClosing}
-                            </span>
-                          </td>
-                          <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-semibold text-[#0277C2]">
-                            {row.etd}
-                          </td>
-                          <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-semibold text-[#037577]">
-                            {row.eta}
-                          </td>
-                          <td className="whitespace-nowrap px-4 py-3.5 text-right">
-                            <Link
-                              href={`/request-quote?origin=${encodeURIComponent(
-                                row.pol
-                              )}&destination=${encodeURIComponent(
-                                row.pod
-                              )}&mode=${encodeURIComponent("Ocean Freight")}`}
-                              className="inline-flex items-center gap-1 rounded-lg bg-[#0398F0] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#0282CF]"
-                            >
-                              Book / Quote
-                              <ArrowRight className="h-3 w-3" />
-                            </Link>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                  {(() => {
+                    const showStuffing = routeSchedules.some((r) => Boolean(r.stuffingAt));
+                    return (
+                      <table className="w-full text-left text-sm">
+                        <thead className="border-b border-slate-200 bg-[#F2F6FC] text-xs uppercase tracking-wider text-[#042D6E]">
+                          <tr>
+                            <th className="px-4 py-3.5 font-semibold">POL</th>
+                            <th className="px-4 py-3.5 font-semibold">POD</th>
+                            <th className="px-4 py-3.5 font-semibold">Vessel / Voyage</th>
+                            <th className="px-4 py-3.5 font-semibold">CFS (Closing)</th>
+                            {showStuffing ? (
+                              <th className="px-4 py-3.5 font-semibold">Stuffing At</th>
+                            ) : null}
+                            <th className="px-4 py-3.5 font-semibold">ETD</th>
+                            <th className="px-4 py-3.5 font-semibold">ETA</th>
+                            <th className="px-4 py-3.5 text-right font-semibold">Action</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {routeSchedules.map((row) => {
+                            const dir =
+                              row.direction ??
+                              (row.pol === "CHENNAI" || Boolean(row.stuffingAt)
+                                ? "export"
+                                : "import");
+                            return (
+                              <tr key={row.id} className="hover:bg-[#F7FAFF] transition-colors">
+                                <td className="whitespace-nowrap px-4 py-3.5 font-semibold text-[#042D6E]">
+                                  <span className="inline-flex items-center gap-1.5">
+                                    <Anchor className="h-3.5 w-3.5 text-[#0398F0]" />
+                                    {row.pol}
+                                    <span
+                                      className={`ml-1 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                                        dir === "export"
+                                          ? "bg-[#04A6A8]/15 text-[#037577]"
+                                          : "bg-[#0398F0]/15 text-[#0277C2]"
+                                      }`}
+                                    >
+                                      {dir}
+                                    </span>
+                                  </span>
+                                </td>
+                                <td className="whitespace-nowrap px-4 py-3.5 font-semibold text-[#042D6E]">
+                                  {row.pod}
+                                </td>
+                                <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-semibold text-[#042D6E]">
+                                  {row.vesselVoyage}
+                                </td>
+                                <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-[#9A5B00]">
+                                  <span className="inline-flex items-center gap-1 rounded-md bg-[#FBA403]/15 px-2.5 py-0.5 font-semibold ring-1 ring-[#FBA403]/40">
+                                    <Calendar className="h-3 w-3 text-[#D48400]" />
+                                    {row.cfsClosing}
+                                  </span>
+                                </td>
+                                {showStuffing ? (
+                                  <td className="whitespace-nowrap px-4 py-3.5 text-xs font-medium text-slate-700">
+                                    {row.stuffingAt ? (
+                                      <span className="inline-flex items-center rounded-md bg-[#04A6A8]/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#037577] ring-1 ring-[#04A6A8]/30">
+                                        {row.stuffingAt}
+                                      </span>
+                                    ) : (
+                                      <span className="text-slate-400">—</span>
+                                    )}
+                                  </td>
+                                ) : null}
+                                <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-semibold text-[#0277C2]">
+                                  {row.etd}
+                                </td>
+                                <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-semibold text-[#037577]">
+                                  {row.eta}
+                                </td>
+                                <td className="whitespace-nowrap px-4 py-3.5 text-right">
+                                  <Link
+                                    href={`/request-quote?origin=${encodeURIComponent(
+                                      row.pol
+                                    )}&destination=${encodeURIComponent(
+                                      row.pod
+                                    )}&mode=${encodeURIComponent("Ocean Freight")}`}
+                                    className="inline-flex items-center gap-1 rounded-lg bg-[#0398F0] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#0282CF]"
+                                  >
+                                    Book / Quote
+                                    <ArrowRight className="h-3 w-3" />
+                                  </Link>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    );
+                  })()}
                 </div>
               </div>
             ) : null}

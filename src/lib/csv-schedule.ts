@@ -8,6 +8,8 @@ export interface ScheduleInput {
   cfsClosing: string;
   etd: string;
   eta: string;
+  stuffingAt?: string;
+  direction?: "import" | "export";
 }
 
 export interface ParsedScheduleCsvResult {
@@ -15,12 +17,12 @@ export interface ParsedScheduleCsvResult {
   errors: { rowNumber: number; message: string }[];
 }
 
-export const SCHEDULE_CSV_TEMPLATE = `POL,POD,VESSEL / VOYAGE,CFS (Closing),ETD PORT,ETA CHENNAI
+export const SCHEDULE_CSV_TEMPLATE = `POL,POD,VESSEL / VOYAGE,CFS (Closing),ETD HAMBURG,ETA CHENNAI
 HAMBURG,CHENNAI,MAERSK TUKANG / 650E,2026-12-07,2026-12-13,2027-01-09
 ,,CORNELIA MAERSK / 651E,2026-12-14,2026-12-21,2027-01-16
 ,,,,,
-POL,POD,VESSEL / VOYAGE,CFS (Closing),ETD GENOA,ETA CHENNAI
-GENOA,CHENNAI,HMM LIME / 002E,2026-12-04,2026-12-11,2027-01-22
+POL,POD,CFS CLOSING,STUFFING AT,VESSEL / VOYAGE,ETD CHENNAI,ETA COLOMBO
+CHENNAI,COLOMBO,2026-12-04,TRIWAY CFS,SM NANILA / 079W,2026-12-07,2026-12-09
 `;
 
 function isHeaderRow(cols: string[]): boolean {
@@ -33,10 +35,9 @@ function isHeaderRow(cols: string[]): boolean {
 }
 
 /**
- * Parses both flat CSV tables and multi-section carrier schedules where:
- * - blank separator rows (e.g. `,,,,,`) appear between lanes
- * - section header rows repeat (`POL,POD,VESSEL / VOYAGE,CFS (Closing),ETD ...,ETA ...`)
- * - continuation rows omit POL/POD (`,,CORNELIA MAERSK / 651E,...`) and inherit the active lane
+ * Parses both 6-column Import schedules (`POL,POD,VESSEL / VOYAGE,CFS (Closing),ETD,ETA`)
+ * and 7-column Export schedules (`POL,POD,CFS CLOSING,STUFFING AT,VESSEL / VOYAGE,ETD,ETA`),
+ * including blank separator rows and continuation rows where POL/POD are carried down.
  */
 export function parseSailingScheduleCsv(csvText: string): ParsedScheduleCsvResult {
   const matrix = parseCsvMatrix(csvText);
@@ -51,6 +52,7 @@ export function parseSailingScheduleCsv(csvText: string): ParsedScheduleCsvResul
   let colPod = 1;
   let colVessel = 2;
   let colCfs = 3;
+  let colStuffing = -1;
   let colEtd = 4;
   let colEta = 5;
 
@@ -70,15 +72,34 @@ export function parseSailingScheduleCsv(csvText: string): ParsedScheduleCsvResul
 
     // Detect repeated section header rows & update column indices dynamically
     if (isHeaderRow(cols)) {
+      colPol = 0;
+      colPod = 1;
+      colVessel = -1;
+      colCfs = -1;
+      colStuffing = -1;
+      colEtd = -1;
+      colEta = -1;
+
       cols.forEach((rawHeader, idx) => {
         const h = rawHeader.trim().toUpperCase();
         if (h === "POL") colPol = idx;
         else if (h === "POD") colPod = idx;
         else if (h.includes("VESSEL")) colVessel = idx;
         else if (h.includes("CFS")) colCfs = idx;
+        else if (h.includes("STUFFING")) colStuffing = idx;
         else if (h.startsWith("ETD")) colEtd = idx;
         else if (h.startsWith("ETA")) colEta = idx;
       });
+
+      // Fallback if last ETA header omitted the "ETA " prefix (e.g. "PORT KLANG" or "HAMBURG")
+      if (colEta === -1 && colEtd !== -1 && cols.length > colEtd + 1) {
+        colEta = colEtd + 1;
+      }
+      if (colVessel === -1) colVessel = colStuffing !== -1 ? 4 : 2;
+      if (colCfs === -1) colCfs = colStuffing !== -1 ? 2 : 3;
+      if (colEtd === -1) colEtd = colStuffing !== -1 ? 5 : 4;
+      if (colEta === -1) colEta = colStuffing !== -1 ? 6 : 5;
+
       currentPol = "";
       currentPod = "";
       continue;
@@ -91,6 +112,7 @@ export function parseSailingScheduleCsv(csvText: string): ParsedScheduleCsvResul
 
     const vesselVoyage = (cols[colVessel] ?? "").trim();
     const cfsClosing = (cols[colCfs] ?? "").trim();
+    const stuffingAt = colStuffing !== -1 ? (cols[colStuffing] ?? "").trim().toUpperCase() : "";
     const etd = (cols[colEtd] ?? "").trim();
     const eta = (cols[colEta] ?? "").trim();
 
@@ -106,6 +128,9 @@ export function parseSailingScheduleCsv(csvText: string): ParsedScheduleCsvResul
       continue;
     }
 
+    const direction: "import" | "export" =
+      currentPol === "CHENNAI" || Boolean(stuffingAt) ? "export" : "import";
+
     rows.push({
       pol: currentPol,
       pod: currentPod,
@@ -113,6 +138,8 @@ export function parseSailingScheduleCsv(csvText: string): ParsedScheduleCsvResul
       cfsClosing: cfsClosing || "—",
       etd: etd || "—",
       eta: eta || "—",
+      ...(stuffingAt ? { stuffingAt } : {}),
+      direction,
     });
   }
 

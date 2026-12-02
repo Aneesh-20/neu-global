@@ -38,6 +38,7 @@ export function AdminSchedulePanel() {
   const [pod, setPod] = useState("CHENNAI");
   const [vesselVoyage, setVesselVoyage] = useState("");
   const [cfsClosing, setCfsClosing] = useState("");
+  const [stuffingAt, setStuffingAt] = useState("");
   const [etd, setEtd] = useState("");
   const [eta, setEta] = useState("");
   const [savingSingle, setSavingSingle] = useState(false);
@@ -140,7 +141,15 @@ export function AdminSchedulePanel() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "upsert_single",
-          schedule: { pol, pod, vesselVoyage, cfsClosing, etd, eta },
+          schedule: {
+            pol,
+            pod,
+            vesselVoyage,
+            cfsClosing,
+            stuffingAt: stuffingAt.trim() || undefined,
+            etd,
+            eta,
+          },
         }),
       });
       const data = await res.json();
@@ -151,6 +160,7 @@ export function AdminSchedulePanel() {
         setBanner(`Saved sailing ${vesselVoyage.trim()} (${pol.toUpperCase()} → ${pod.toUpperCase()}).`);
         setVesselVoyage("");
         setCfsClosing("");
+        setStuffingAt("");
         setEtd("");
         setEta("");
       }
@@ -267,7 +277,7 @@ export function AdminSchedulePanel() {
                 Upload or Paste Multi-Port Schedule CSV
               </h4>
               <p className="mt-1 text-xs text-slate-600">
-                Supports repeated <code className="font-mono">POL,POD,VESSEL / VOYAGE,CFS (Closing),ETD,ETA</code> headers and blank continuation rows (<code className="font-mono">,,VESSEL...</code>).
+                Supports both 6-column Import CSVs (<code className="font-mono">POL,POD,VESSEL / VOYAGE,CFS (Closing),ETD,ETA</code>) and 7-column Export CSVs (<code className="font-mono">POL,POD,CFS CLOSING,STUFFING AT,VESSEL / VOYAGE,ETD,ETA</code>), including blank continuation rows (<code className="font-mono">,,VESSEL...</code>).
               </p>
             </div>
             <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 p-1 text-xs">
@@ -339,7 +349,7 @@ export function AdminSchedulePanel() {
                 rows={5}
                 value={csvText}
                 onChange={(e) => handleCsvTextChange(e.target.value)}
-                placeholder={`POL,POD,VESSEL / VOYAGE,CFS (Closing),ETD HAMBURG,ETA CHENNAI\nHAMBURG,CHENNAI,MAERSK TUKANG / 650E,2026-12-07,2026-12-13,2027-01-09`}
+                placeholder={`POL,POD,CFS CLOSING,STUFFING AT,VESSEL / VOYAGE,ETD CHENNAI,ETA SINGAPORE\nCHENNAI,SINGAPORE,2026-12-05,TRIWAY CFS,TS SINGAPORE / 2608E,2026-12-07,2026-12-14`}
                 className="w-full rounded-xl border border-slate-300 bg-slate-50/60 p-3 font-mono text-xs text-[#0B1D3A] focus:border-[#008CE6] focus:bg-white focus:outline-none"
               />
             </div>
@@ -383,6 +393,7 @@ export function AdminSchedulePanel() {
                       <th className="px-3 py-2 font-semibold">POD</th>
                       <th className="px-3 py-2 font-semibold">Vessel / Voyage</th>
                       <th className="px-3 py-2 font-semibold">CFS Closing</th>
+                      <th className="px-3 py-2 font-semibold">Stuffing At</th>
                       <th className="px-3 py-2 font-semibold">ETD</th>
                       <th className="px-3 py-2 font-semibold">ETA</th>
                     </tr>
@@ -394,6 +405,7 @@ export function AdminSchedulePanel() {
                         <td className="px-3 py-2 font-semibold">{r.pod}</td>
                         <td className="px-3 py-2 font-mono">{r.vesselVoyage}</td>
                         <td className="px-3 py-2 font-mono">{r.cfsClosing}</td>
+                        <td className="px-3 py-2 font-mono text-slate-600">{r.stuffingAt || "—"}</td>
                         <td className="px-3 py-2 font-mono">{r.etd}</td>
                         <td className="px-3 py-2 font-mono">{r.eta}</td>
                       </tr>
@@ -450,7 +462,7 @@ export function AdminSchedulePanel() {
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-4">
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">
                 CFS (Closing)
@@ -461,6 +473,18 @@ export function AdminSchedulePanel() {
                 onChange={(e) => setCfsClosing(e.target.value)}
                 placeholder="2026-12-07"
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Stuffing At (Exports)
+              </label>
+              <input
+                type="text"
+                value={stuffingAt}
+                onChange={(e) => setStuffingAt(e.target.value)}
+                placeholder="TRIWAY CFS"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase"
               />
             </div>
             <div>
@@ -530,6 +554,7 @@ export function AdminSchedulePanel() {
                   <th className="px-3.5 py-2.5 font-semibold">POD</th>
                   <th className="px-3.5 py-2.5 font-semibold">Vessel / Voyage</th>
                   <th className="px-3.5 py-2.5 font-semibold">CFS Closing</th>
+                  <th className="px-3.5 py-2.5 font-semibold">Stuffing At</th>
                   <th className="px-3.5 py-2.5 font-semibold">ETD</th>
                   <th className="px-3.5 py-2.5 font-semibold">ETA</th>
                   <th className="px-3.5 py-2.5 text-right font-semibold">Remove</th>
@@ -544,6 +569,9 @@ export function AdminSchedulePanel() {
                       {item.vesselVoyage}
                     </td>
                     <td className="px-3.5 py-2.5 font-mono text-slate-600">{item.cfsClosing}</td>
+                    <td className="px-3.5 py-2.5 font-mono text-slate-600">
+                      {item.stuffingAt || "—"}
+                    </td>
                     <td className="px-3.5 py-2.5 font-mono text-slate-600">{item.etd}</td>
                     <td className="px-3.5 py-2.5 font-mono font-semibold text-emerald-700">
                       {item.eta}

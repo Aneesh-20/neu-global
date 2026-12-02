@@ -7,7 +7,8 @@
     "cfsClosing": "2026-12-07",
     "etd": "2026-12-13",
     "eta": "2027-01-09",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "HAMBURG::CHENNAI::CORNELIA-MAERSK-/-651E",
@@ -17,7 +18,8 @@
     "cfsClosing": "2026-12-14",
     "etd": "2026-12-21",
     "eta": "2027-01-16",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "HAMBURG::CHENNAI::SAN-FELIPE-/-652E",
@@ -27,7 +29,8 @@
     "cfsClosing": "2026-12-21",
     "etd": "2026-12-28",
     "eta": "2027-01-23",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "GENOA::CHENNAI::HMM-LIME-/-002E",
@@ -37,7 +40,8 @@
     "cfsClosing": "2026-12-04",
     "etd": "2026-12-11",
     "eta": "2027-01-22",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "GENOA::CHENNAI::HMM-CLOVER-/-004E",
@@ -47,7 +51,8 @@
     "cfsClosing": "2026-12-11",
     "etd": "2026-12-18",
     "eta": "2027-01-29",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "GENOA::CHENNAI::HMM-GREEN-/-0005E",
@@ -57,7 +62,8 @@
     "cfsClosing": "2026-12-23",
     "etd": "2026-12-30",
     "eta": "2027-02-11",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "LONDON-GATEWAY::CHENNAI::MAERSK-TUKANG-/-650E",
@@ -67,7 +73,8 @@
     "cfsClosing": "2026-12-03",
     "etd": "2026-12-09",
     "eta": "2027-01-08",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "LONDON-GATEWAY::CHENNAI::CORNELIA-MAERSK-/-651E",
@@ -77,7 +84,8 @@
     "cfsClosing": "2026-12-10",
     "etd": "2026-12-16",
     "eta": "2027-01-15",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "LONDON-GATEWAY::CHENNAI::SAN-FELIPE-/-652E",
@@ -87,7 +95,8 @@
     "cfsClosing": "2026-12-17",
     "etd": "2026-12-23",
     "eta": "2027-01-22",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "ROTTERDAM::CHENNAI::ONE-REINFORCEMENT-/-0011E",
@@ -97,7 +106,8 @@
     "cfsClosing": "2026-12-03",
     "etd": "2026-12-07",
     "eta": "2027-01-29",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "ROTTERDAM::CHENNAI::ONE-REASSURANCE-/-259E",
@@ -107,7 +117,8 @@
     "cfsClosing": "2026-12-24",
     "etd": "2026-12-28",
     "eta": "2027-02-11",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "NEW-YORK::CHENNAI::ONE-MANCHESTER-/-047W",
@@ -117,7 +128,8 @@
     "cfsClosing": "01-12-026",
     "etd": "2026-12-08",
     "eta": "2027-01-24",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "NEW-YORK::CHENNAI::YM-WINNER-/-050W",
@@ -127,7 +139,8 @@
     "cfsClosing": "2026-12-07",
     "etd": "2026-12-19",
     "eta": "2027-02-12",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "NEW-YORK::CHENNAI::YM-WORTH-/-053W",
@@ -137,7 +150,8 @@
     "cfsClosing": "2026-12-21",
     "etd": "2026-12-31",
     "eta": "2027-02-21",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "NEW-YORK::CHENNAI::YM-TRANQUILITY-/-021W",
@@ -147,7 +161,8 @@
     "cfsClosing": "2026-12-30",
     "etd": "2026-01-09",
     "eta": "2027-02-26",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "SHEKOU::CHENNAI::TS-SHEKOU-/-2608W",
@@ -157,7 +172,8 @@
     "cfsClosing": "2026-12-03",
     "etd": "2026-12-10",
     "eta": "2026-12-19",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "SHEKOU::CHENNAI::SNL-ZHANGJIAGA-/-2601W",
@@ -167,7 +183,8 @@
     "cfsClosing": "2026-12-10",
     "etd": "2026-12-17",
     "eta": "2026-12-26",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "SHEKOU::CHENNAI::SNL-HAIKOU-/-2610W",
@@ -177,7 +194,8 @@
     "cfsClosing": "2026-12-17",
     "etd": "2026-12-24",
     "eta": "2027-01-03",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "SHEKOU::CHENNAI::XIN-WEN-ZHOU-/-185W",
@@ -187,7 +205,8 @@
     "cfsClosing": "2026-12-24",
     "etd": "2026-12-31",
     "eta": "2027-01-11",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "SHENZHEN::CHENNAI::TS-SHEKOU-/-2608W",
@@ -197,7 +216,8 @@
     "cfsClosing": "2026-12-04",
     "etd": "2026-12-10",
     "eta": "2026-12-19",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "SHENZHEN::CHENNAI::SNL-ZHANGJIAGA-/-2601W",
@@ -207,7 +227,8 @@
     "cfsClosing": "2026-12-11",
     "etd": "2026-12-17",
     "eta": "2026-12-26",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "SHENZHEN::CHENNAI::SNL-HAIKOU-/-2610W",
@@ -217,7 +238,8 @@
     "cfsClosing": "2026-12-18",
     "etd": "2026-12-24",
     "eta": "2027-01-03",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "SHENZHEN::CHENNAI::XIN-WEN-ZHOU-/-185W",
@@ -227,7 +249,8 @@
     "cfsClosing": "2026-12-25",
     "etd": "2026-12-31",
     "eta": "2027-01-11",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "GUANGZHOU::CHENNAI::TS-SHEKOU-/-2608W",
@@ -237,7 +260,8 @@
     "cfsClosing": "2026-12-03",
     "etd": "2026-12-10",
     "eta": "2026-12-19",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "GUANGZHOU::CHENNAI::SNL-ZHANGJIAGA-/-2601W",
@@ -247,7 +271,8 @@
     "cfsClosing": "2026-12-10",
     "etd": "2026-12-17",
     "eta": "2026-12-26",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "GUANGZHOU::CHENNAI::SNL-HAIKOU-/-2610W",
@@ -257,7 +282,8 @@
     "cfsClosing": "2026-12-17",
     "etd": "2026-12-24",
     "eta": "2027-01-03",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "GUANGZHOU::CHENNAI::XIN-WEN-ZHOU-/-185W",
@@ -267,7 +293,8 @@
     "cfsClosing": "2026-12-24",
     "etd": "2026-12-31",
     "eta": "2027-01-11",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "HO-CHI-MINH-CITY::CHENNAI::RACHA-BHUM-/-216W",
@@ -277,7 +304,8 @@
     "cfsClosing": "2026-12-04",
     "etd": "2026-12-06",
     "eta": "2026-12-19",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "HO-CHI-MINH-CITY::CHENNAI::EVER-BRAVE-/-107W",
@@ -287,7 +315,8 @@
     "cfsClosing": "2026-12-11",
     "etd": "2026-12-13",
     "eta": "2026-12-26",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "HO-CHI-MINH-CITY::CHENNAI::ZHONG-GU-XIONG-AN-/-014W",
@@ -297,7 +326,8 @@
     "cfsClosing": "2026-12-18",
     "etd": "2026-12-20",
     "eta": "2027-01-02",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "HO-CHI-MINH-CITY::CHENNAI::WAN-HAI-317-/-250W",
@@ -307,7 +337,8 @@
     "cfsClosing": "2026-12-25",
     "etd": "2026-12-29",
     "eta": "2027-01-11",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "BANGKOK::CHENNAI::DAPHNE-/-637W",
@@ -317,7 +348,8 @@
     "cfsClosing": "2026-12-04",
     "etd": "2026-12-12",
     "eta": "2026-12-21",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "BANGKOK::CHENNAI::HAN-HUI-/2649W",
@@ -327,7 +359,8 @@
     "cfsClosing": "2026-12-11",
     "etd": "2026-12-16",
     "eta": "2026-12-26",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "BANGKOK::CHENNAI::XIN-HANG-ZHOU-/-222W",
@@ -337,7 +370,8 @@
     "cfsClosing": "2026-12-18",
     "etd": "2026-12-24",
     "eta": "2027-01-03",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
   },
   {
     "id": "BANGKOK::CHENNAI::DAPHNE-/-638W",
@@ -347,6 +381,607 @@
     "cfsClosing": "2026-12-22",
     "etd": "2026-12-27",
     "eta": "2027-01-06",
-    "updatedAt": "2026-12-01T16:57:00.000Z"
+    "updatedAt": "2026-12-01T16:57:00.000Z",
+    "direction": "import"
+  },
+  {
+    "id": "CHENNAI::COLOMBO::SM-NANILA-/-079W",
+    "pol": "CHENNAI",
+    "pod": "COLOMBO",
+    "vesselVoyage": "SM NANILA / 079W",
+    "cfsClosing": "2026-12-04",
+    "etd": "2026-12-07",
+    "eta": "2026-12-09",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::COLOMBO::SM-KAVERI-/-117W",
+    "pol": "CHENNAI",
+    "pod": "COLOMBO",
+    "vesselVoyage": "SM KAVERI / 117W",
+    "cfsClosing": "2026-12-11",
+    "etd": "2026-12-15",
+    "eta": "2026-12-17",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::COLOMBO::SM-NANILA-/-089W",
+    "pol": "CHENNAI",
+    "pod": "COLOMBO",
+    "vesselVoyage": "SM NANILA / 089W",
+    "cfsClosing": "2026-12-18",
+    "etd": "2026-12-20",
+    "eta": "2026-12-22",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::COLOMBO::SM-KAVERI-/-118W",
+    "pol": "CHENNAI",
+    "pod": "COLOMBO",
+    "vesselVoyage": "SM KAVERI / 118W",
+    "cfsClosing": "2026-12-26",
+    "etd": "2026-12-29",
+    "eta": "2026-12-31",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::SINGAPORE::TS-SINGAPORE-/-2608E",
+    "pol": "CHENNAI",
+    "pod": "SINGAPORE",
+    "vesselVoyage": "TS SINGAPORE / 2608E",
+    "cfsClosing": "2026-12-05",
+    "etd": "2026-12-07",
+    "eta": "2026-12-14",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::SINGAPORE::XIN-HANG-ZHOU-/-221W",
+    "pol": "CHENNAI",
+    "pod": "SINGAPORE",
+    "vesselVoyage": "XIN HANG ZHOU / 221W",
+    "cfsClosing": "2026-12-11",
+    "etd": "2026-12-15",
+    "eta": "2026-12-20",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::SINGAPORE::DAPHNE-/-637E",
+    "pol": "CHENNAI",
+    "pod": "SINGAPORE",
+    "vesselVoyage": "DAPHNE / 637E",
+    "cfsClosing": "2026-12-18",
+    "etd": "2026-12-20",
+    "eta": "2026-12-25",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::SINGAPORE::XIN-WE-ZHOU-/-184E",
+    "pol": "CHENNAI",
+    "pod": "SINGAPORE",
+    "vesselVoyage": "XIN WE ZHOU / 184E",
+    "cfsClosing": "2026-12-21",
+    "etd": "2026-12-23",
+    "eta": "2026-12-29",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::PORT KLANG::TIGER-CHENNAI-/-2606W",
+    "pol": "CHENNAI",
+    "pod": "PORT KLANG",
+    "vesselVoyage": "TIGER CHENNAI / 2606W",
+    "cfsClosing": "2026-12-03",
+    "etd": "2026-12-05",
+    "eta": "2026-12-10",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::PORT KLANG::INTERASIA-HORIZON-/060E",
+    "pol": "CHENNAI",
+    "pod": "PORT KLANG",
+    "vesselVoyage": "INTERASIA HORIZON /060E",
+    "cfsClosing": "2026-12-08",
+    "etd": "2026-12-10",
+    "eta": "2026-12-15",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::PORT KLANG::WAN-HAI-323-/-063E",
+    "pol": "CHENNAI",
+    "pod": "PORT KLANG",
+    "vesselVoyage": "WAN HAI 323 / 063E",
+    "cfsClosing": "2026-12-15",
+    "etd": "2026-12-17",
+    "eta": "2025-12-22",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::PORT KLANG::XIN-WEN-ZHOU-/-184E",
+    "pol": "CHENNAI",
+    "pod": "PORT KLANG",
+    "vesselVoyage": "XIN WEN ZHOU / 184E",
+    "cfsClosing": "2026-12-21",
+    "etd": "2026-12-23",
+    "eta": "2026-12-28",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::PORT KLANG::EVER-BRAVE-/-104E",
+    "pol": "CHENNAI",
+    "pod": "PORT KLANG",
+    "vesselVoyage": "EVER BRAVE / 104E",
+    "cfsClosing": "2026-12-26",
+    "etd": "2026-12-28",
+    "eta": "2027-01-03",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::LEAM CHABANG::XIN-HANG-ZHOU-/-221E",
+    "pol": "CHENNAI",
+    "pod": "LEAM CHABANG",
+    "vesselVoyage": "XIN HANG ZHOU / 221E",
+    "cfsClosing": "2026-12-11",
+    "etd": "2026-12-15",
+    "eta": "2026-12-24",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::LEAM CHABANG::DAPHNE-/-637E",
+    "pol": "CHENNAI",
+    "pod": "LEAM CHABANG",
+    "vesselVoyage": "DAPHNE / 637E",
+    "cfsClosing": "2026-12-17",
+    "etd": "2026-12-19",
+    "eta": "2026-12-28",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::HO CHI MINH::ZHONG-GU-XIONG-AN-/-013E",
+    "pol": "CHENNAI",
+    "pod": "HO CHI MINH",
+    "vesselVoyage": "ZHONG GU XIONG AN / 013E",
+    "cfsClosing": "2026-12-11",
+    "etd": "2026-12-13",
+    "eta": "2026-12-23",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::HO CHI MINH::WAN-HAI-317-/249E",
+    "pol": "CHENNAI",
+    "pod": "HO CHI MINH",
+    "vesselVoyage": "WAN HAI 317 /249E",
+    "cfsClosing": "2026-12-14",
+    "etd": "2026-12-16",
+    "eta": "2026-12-26",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::HO CHI MINH::RACHA-BHUM-/-216E",
+    "pol": "CHENNAI",
+    "pod": "HO CHI MINH",
+    "vesselVoyage": "RACHA BHUM / 216E",
+    "cfsClosing": "2026-12-22",
+    "etd": "2026-12-24",
+    "eta": "2027-01-04",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::HO CHI MINH::EVER-BRVAE-/-107E",
+    "pol": "CHENNAI",
+    "pod": "HO CHI MINH",
+    "vesselVoyage": "EVER BRVAE / 107E",
+    "cfsClosing": "2026-12-26",
+    "etd": "2026-12-28",
+    "eta": "2027-01-10",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::HAIPHONG::WAN-HAI-360-/033W",
+    "pol": "CHENNAI",
+    "pod": "HAIPHONG",
+    "vesselVoyage": "WAN HAI 360 /033W",
+    "cfsClosing": "2026-12-15",
+    "etd": "2026-12-17",
+    "eta": "2026-12-28",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::HAIPHONG::WAN-HAI-328-/-069E",
+    "pol": "CHENNAI",
+    "pod": "HAIPHONG",
+    "vesselVoyage": "WAN HAI 328 / 069E",
+    "cfsClosing": "2026-12-21",
+    "etd": "2026-12-23",
+    "eta": "2027-01-02",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::HAIPHONG::WAN-HAI-326-/-064E",
+    "pol": "CHENNAI",
+    "pod": "HAIPHONG",
+    "vesselVoyage": "WAN HAI 326 / 064E",
+    "cfsClosing": "2026-12-24",
+    "etd": "2026-12-26",
+    "eta": "2027-01-06",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::HAIPHONG::WAN-HAI-361-/-042E",
+    "pol": "CHENNAI",
+    "pod": "HAIPHONG",
+    "vesselVoyage": "WAN HAI 361 / 042E",
+    "cfsClosing": "2026-12-31",
+    "etd": "2027-01-02",
+    "eta": "2027-01-13",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::BUSAN::XIN-TIAN-JIN-/-112W",
+    "pol": "CHENNAI",
+    "pod": "BUSAN",
+    "vesselVoyage": "XIN TIAN JIN / 112W",
+    "cfsClosing": "2026-12-02",
+    "etd": "2026-12-04",
+    "eta": "2026-12-20",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::BUSAN::TS-SINGAPORE-/-2608E",
+    "pol": "CHENNAI",
+    "pod": "BUSAN",
+    "vesselVoyage": "TS SINGAPORE / 2608E",
+    "cfsClosing": "2026-12-08",
+    "etd": "2026-12-10",
+    "eta": "2026-12-25",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::BUSAN::INTERASIA-INSPIRATION-/-076W",
+    "pol": "CHENNAI",
+    "pod": "BUSAN",
+    "vesselVoyage": "INTERASIA INSPIRATION / 076W",
+    "cfsClosing": "2026-12-11",
+    "etd": "2026-12-14",
+    "eta": "2026-12-29",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::BUSAN::WAN-HAI-501-/-270E",
+    "pol": "CHENNAI",
+    "pod": "BUSAN",
+    "vesselVoyage": "WAN HAI 501 / 270E",
+    "cfsClosing": "2026-12-21",
+    "etd": "2026-12-23",
+    "eta": "2027-01-09",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::SHANGHAI::TIGER-CHENNAI-/-607E",
+    "pol": "CHENNAI",
+    "pod": "SHANGHAI",
+    "vesselVoyage": "TIGER CHENNAI / 607E",
+    "cfsClosing": "2026-12-02",
+    "etd": "2026-12-04",
+    "eta": "2026-12-22",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::SHANGHAI::INTERASIA-INSPIRATION-/-076W",
+    "pol": "CHENNAI",
+    "pod": "SHANGHAI",
+    "vesselVoyage": "INTERASIA INSPIRATION / 076W",
+    "cfsClosing": "2026-12-11",
+    "etd": "2026-12-14",
+    "eta": "2027-01-02",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::SHANGHAI::WAN-HAI-501-/-270E",
+    "pol": "CHENNAI",
+    "pod": "SHANGHAI",
+    "vesselVoyage": "WAN HAI 501 / 270E",
+    "cfsClosing": "2026-12-21",
+    "etd": "2026-12-23",
+    "eta": "2027-01-05",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::ROTTERDAM::MAERSK-SEOUL-/-650W",
+    "pol": "CHENNAI",
+    "pod": "ROTTERDAM",
+    "vesselVoyage": "MAERSK SEOUL / 650W",
+    "cfsClosing": "2026-12-04",
+    "etd": "2026-12-08",
+    "eta": "2027-01-02",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::ROTTERDAM::MAERSK-SALALAH-/-651W",
+    "pol": "CHENNAI",
+    "pod": "ROTTERDAM",
+    "vesselVoyage": "MAERSK SALALAH / 651W",
+    "cfsClosing": "2026-12-11",
+    "etd": "2026-12-15",
+    "eta": "2027-01-09",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::ROTTERDAM::MAERSK-TANJONG-/-652W",
+    "pol": "CHENNAI",
+    "pod": "ROTTERDAM",
+    "vesselVoyage": "MAERSK TANJONG / 652W",
+    "cfsClosing": "2026-12-18",
+    "etd": "2026-12-22",
+    "eta": "2027-01-16",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::ROTTERDAM::CLEMENTINE-MAERSK-/-653W",
+    "pol": "CHENNAI",
+    "pod": "ROTTERDAM",
+    "vesselVoyage": "CLEMENTINE MAERSK / 653W",
+    "cfsClosing": "2026-12-25",
+    "etd": "2026-12-29",
+    "eta": "2027-01-23",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::LONDON GATE::MAERSK-SEOUL-/-650W",
+    "pol": "CHENNAI",
+    "pod": "LONDON GATE",
+    "vesselVoyage": "MAERSK SEOUL / 650W",
+    "cfsClosing": "2026-12-04",
+    "etd": "2026-12-08",
+    "eta": "2027-01-05",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::LONDON GATE::MAERSK-SALALAH-/-651W",
+    "pol": "CHENNAI",
+    "pod": "LONDON GATE",
+    "vesselVoyage": "MAERSK SALALAH / 651W",
+    "cfsClosing": "2026-12-11",
+    "etd": "2026-12-15",
+    "eta": "2026-01-12",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::LONDON GATE::MAERSK-TANJONG-/-652W",
+    "pol": "CHENNAI",
+    "pod": "LONDON GATE",
+    "vesselVoyage": "MAERSK TANJONG / 652W",
+    "cfsClosing": "2026-12-18",
+    "etd": "2026-12-22",
+    "eta": "2026-01-19",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::LONDON GATE::CLEMENTINE-MAERSK-/-653W",
+    "pol": "CHENNAI",
+    "pod": "LONDON GATE",
+    "vesselVoyage": "CLEMENTINE MAERSK / 653W",
+    "cfsClosing": "2026-12-25",
+    "etd": "2026-12-29",
+    "eta": "2026-01-26",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::FELIXSTOWE::MAERSK-SEOUL-/-650W",
+    "pol": "CHENNAI",
+    "pod": "FELIXSTOWE",
+    "vesselVoyage": "MAERSK SEOUL / 650W",
+    "cfsClosing": "2026-12-04",
+    "etd": "2026-12-08",
+    "eta": "2027-01-06",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::FELIXSTOWE::MAERSK-SALALAH-/-651W",
+    "pol": "CHENNAI",
+    "pod": "FELIXSTOWE",
+    "vesselVoyage": "MAERSK SALALAH / 651W",
+    "cfsClosing": "2026-12-11",
+    "etd": "2026-12-15",
+    "eta": "2027-01-13",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::FELIXSTOWE::MAERSK-TANJONG-/-652W",
+    "pol": "CHENNAI",
+    "pod": "FELIXSTOWE",
+    "vesselVoyage": "MAERSK TANJONG / 652W",
+    "cfsClosing": "2026-12-18",
+    "etd": "2026-12-22",
+    "eta": "2027-01-20",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::FELIXSTOWE::CLEMENTINE-MAERSK-/-653W",
+    "pol": "CHENNAI",
+    "pod": "FELIXSTOWE",
+    "vesselVoyage": "CLEMENTINE MAERSK / 653W",
+    "cfsClosing": "2026-12-25",
+    "etd": "2026-12-29",
+    "eta": "2027-01-27",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::HAMBURG::MAERSK-SEOUL-/-650W",
+    "pol": "CHENNAI",
+    "pod": "HAMBURG",
+    "vesselVoyage": "MAERSK SEOUL / 650W",
+    "cfsClosing": "2026-12-04",
+    "etd": "2026-12-08",
+    "eta": "2027-01-09",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::HAMBURG::MAERSK-SALALAH-/-651W",
+    "pol": "CHENNAI",
+    "pod": "HAMBURG",
+    "vesselVoyage": "MAERSK SALALAH / 651W",
+    "cfsClosing": "2026-12-11",
+    "etd": "2026-12-15",
+    "eta": "2027-01-16",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::HAMBURG::MAERSK-TANJONG-/-652W",
+    "pol": "CHENNAI",
+    "pod": "HAMBURG",
+    "vesselVoyage": "MAERSK TANJONG / 652W",
+    "cfsClosing": "2026-12-18",
+    "etd": "2026-12-22",
+    "eta": "2027-01-23",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::HAMBURG::CLEMENTINE-MAERSK-/-653W",
+    "pol": "CHENNAI",
+    "pod": "HAMBURG",
+    "vesselVoyage": "CLEMENTINE MAERSK / 653W",
+    "cfsClosing": "2026-12-25",
+    "etd": "2026-12-29",
+    "eta": "2027-01-30",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::GENOA::MAERSK-SEOUL-/-650W",
+    "pol": "CHENNAI",
+    "pod": "GENOA",
+    "vesselVoyage": "MAERSK SEOUL / 650W",
+    "cfsClosing": "2026-12-04",
+    "etd": "2026-12-08",
+    "eta": "2027-01-16",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::GENOA::MAERSK-SALALAH-/-651W",
+    "pol": "CHENNAI",
+    "pod": "GENOA",
+    "vesselVoyage": "MAERSK SALALAH / 651W",
+    "cfsClosing": "2026-12-11",
+    "etd": "2026-12-15",
+    "eta": "2027-01-23",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::GENOA::MAERSK-TANJONG-/-652W",
+    "pol": "CHENNAI",
+    "pod": "GENOA",
+    "vesselVoyage": "MAERSK TANJONG / 652W",
+    "cfsClosing": "2026-12-18",
+    "etd": "2026-12-22",
+    "eta": "2027-01-30",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
+  },
+  {
+    "id": "CHENNAI::GENOA::CLEMENTINE-MAERSK-/-653W",
+    "pol": "CHENNAI",
+    "pod": "GENOA",
+    "vesselVoyage": "CLEMENTINE MAERSK / 653W",
+    "cfsClosing": "2026-12-25",
+    "etd": "2026-12-29",
+    "eta": "2027-02-07",
+    "stuffingAt": "TRIWAY CFS",
+    "direction": "export",
+    "updatedAt": "2026-12-02T16:05:00.000Z"
   }
 ]

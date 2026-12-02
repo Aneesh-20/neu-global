@@ -258,10 +258,14 @@ export async function exportSailingSchedulePdf(
 
     // Left Zone: Vessel + Voyage + Route
     const lx = cardX + 7;
+    const dirTag =
+      row.direction === "export" || row.pol === "CHENNAI" || Boolean(row.stuffingAt)
+        ? "EXPORT"
+        : "IMPORT";
     doc.setFont("helvetica", "bold");
     doc.setFontSize(6.8);
     doc.setTextColor(3, 152, 240);
-    doc.text(`VESSEL #${i + 1}`, lx, cardY + 6.5);
+    doc.text(`VESSEL #${i + 1} · ${dirTag}`, lx, cardY + 6.5);
 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(12);
@@ -315,7 +319,11 @@ export async function exportSailingSchedulePdf(
     doc.setFont("helvetica", "normal");
     doc.setFontSize(6.8);
     doc.setTextColor(100, 116, 139);
-    doc.text("Gate-In Closing", node1X - 2.5, cardY + 24.2);
+    doc.text(
+      row.stuffingAt ? truncateText(`Stuffing: ${row.stuffingAt}`, 24) : "Gate-In Closing",
+      node1X - 2.5,
+      cardY + 24.2
+    );
 
     // Node 2: ETD (Logo Sky Blue #0398F0)
     doc.setFillColor(3, 152, 240);

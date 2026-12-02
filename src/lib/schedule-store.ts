@@ -10,6 +10,8 @@ export interface ScheduleRecord {
   cfsClosing: string;
   etd: string;
   eta: string;
+  stuffingAt?: string;
+  direction?: "import" | "export";
   updatedAt: string;
 }
 
@@ -73,6 +75,12 @@ export async function upsertManySchedules(
     if (prev) updated += 1;
     else added += 1;
 
+    const stuffingAt = item.stuffingAt?.trim().toUpperCase() || prev?.stuffingAt;
+    const direction =
+      item.direction ||
+      prev?.direction ||
+      (pol === "CHENNAI" || Boolean(stuffingAt) ? "export" : "import");
+
     byKey.set(key, {
       id: prev?.id || item.id || key,
       pol,
@@ -81,6 +89,8 @@ export async function upsertManySchedules(
       cfsClosing: item.cfsClosing.trim() || "—",
       etd: item.etd.trim() || "—",
       eta: item.eta.trim() || "—",
+      ...(stuffingAt ? { stuffingAt } : {}),
+      direction,
       updatedAt: nowIso,
     });
   }
