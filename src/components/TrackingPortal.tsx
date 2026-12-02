@@ -482,32 +482,77 @@ export function TrackingPortal() {
               </div>
             </form>
 
-            {/* Quick Lane Pills */}
-            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-              <span className="font-medium text-slate-500">Active lanes:</span>
-              {activeLanes.map((r) => {
-                const active =
-                  originInput.trim().toUpperCase() === r.origin &&
-                  destInput.trim().toUpperCase() === r.destination;
+            {/* Separate Import & Export Active Lanes */}
+            <div className="space-y-2.5 border-t border-slate-100 pt-3 text-xs">
+              {(() => {
+                const importLanes = activeLanes.filter((r) => r.origin !== "CHENNAI");
+                const exportLanes = activeLanes.filter((r) => r.origin === "CHENNAI");
                 return (
-                  <button
-                    key={`${r.origin}-${r.destination}`}
-                    type="button"
-                    onClick={() => {
-                      setOriginInput(r.origin);
-                      setDestInput(r.destination);
-                      lookupByRoute(r.origin, r.destination);
-                    }}
-                    className={`rounded-lg border px-2.5 py-1 font-semibold transition ${
-                      active
-                        ? "border-[#008CE6] bg-[#008CE6]/10 text-[#008CE6]"
-                        : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
-                    }`}
-                  >
-                    {r.origin} → {r.destination}
-                  </button>
+                  <>
+                    {importLanes.length > 0 ? (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="mr-1 rounded bg-[#0398F0]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0277C2]">
+                          Import Lanes
+                        </span>
+                        {importLanes.map((r) => {
+                          const active =
+                            originInput.trim().toUpperCase() === r.origin &&
+                            destInput.trim().toUpperCase() === r.destination;
+                          return (
+                            <button
+                              key={`imp-${r.origin}-${r.destination}`}
+                              type="button"
+                              onClick={() => {
+                                setOriginInput(r.origin);
+                                setDestInput(r.destination);
+                                lookupByRoute(r.origin, r.destination);
+                              }}
+                              className={`rounded-lg border px-2.5 py-1 font-semibold transition ${
+                                active
+                                  ? "border-[#0398F0] bg-[#0398F0]/10 text-[#0277C2]"
+                                  : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                              }`}
+                            >
+                              {r.origin} → {r.destination}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : null}
+
+                    {exportLanes.length > 0 ? (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="mr-1 rounded bg-[#04A6A8]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#037577]">
+                          Export Lanes
+                        </span>
+                        {exportLanes.map((r) => {
+                          const active =
+                            originInput.trim().toUpperCase() === r.origin &&
+                            destInput.trim().toUpperCase() === r.destination;
+                          return (
+                            <button
+                              key={`exp-${r.origin}-${r.destination}`}
+                              type="button"
+                              onClick={() => {
+                                setOriginInput(r.origin);
+                                setDestInput(r.destination);
+                                lookupByRoute(r.origin, r.destination);
+                              }}
+                              className={`rounded-lg border px-2.5 py-1 font-semibold transition ${
+                                active
+                                  ? "border-[#04A6A8] bg-[#04A6A8]/15 text-[#037577]"
+                                  : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                              }`}
+                            >
+                              {r.origin} → {r.destination}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : null}
+                  </>
                 );
-              })}
+              })()}
             </div>
           </div>
         ) : (

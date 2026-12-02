@@ -2,7 +2,17 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Anchor, ArrowRight, Calendar, FileDown, Loader2, Search, Ship } from "lucide-react";
+import {
+  Anchor,
+  ArrowDownLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Calendar,
+  FileDown,
+  Loader2,
+  Search,
+  Ship,
+} from "lucide-react";
 import { exportSailingSchedulePdf } from "@/lib/export-schedule-pdf";
 import type { ScheduleRecord } from "@/lib/schedule-store";
 
@@ -17,7 +27,7 @@ export function SailingScheduleBoard({
 }: SailingScheduleBoardProps) {
   const [schedules, setSchedules] = useState<ScheduleRecord[]>([]);
   const [loaded, setLoaded] = useState(false);
-  const [directionFilter, setDirectionFilter] = useState<"all" | "import" | "export">("all");
+  const [directionTab, setDirectionTab] = useState<"import" | "export">("import");
   const [selectedPol, setSelectedPol] = useState("ALL");
   const [selectedPod, setSelectedPod] = useState("ALL");
   const [vesselQuery, setVesselQuery] = useState("");
@@ -45,34 +55,41 @@ export function SailingScheduleBoard({
     };
   }, []);
 
-  const importCount = useMemo(
-    () => schedules.filter((s) => getRowDirection(s) === "import").length,
+  const importRows = useMemo(
+    () => schedules.filter((s) => getRowDirection(s) === "import"),
     [schedules]
   );
 
-  const exportCount = useMemo(
-    () => schedules.filter((s) => getRowDirection(s) === "export").length,
+  const exportRows = useMemo(
+    () => schedules.filter((s) => getRowDirection(s) === "export"),
     [schedules]
   );
 
-  const directionRows = useMemo(() => {
-    if (directionFilter === "all") return schedules;
-    return schedules.filter((row) => getRowDirection(row) === directionFilter);
-  }, [schedules, directionFilter]);
+  const importPolCount = useMemo(
+    () => new Set(importRows.map((s) => s.pol)).size,
+    [importRows]
+  );
+
+  const exportPodCount = useMemo(
+    () => new Set(exportRows.map((s) => s.pod)).size,
+    [exportRows]
+  );
+
+  const activeRows = directionTab === "import" ? importRows : exportRows;
 
   const polOptions = useMemo(
-    () => Array.from(new Set(directionRows.map((s) => s.pol))),
-    [directionRows]
+    () => Array.from(new Set(activeRows.map((s) => s.pol))),
+    [activeRows]
   );
 
   const podOptions = useMemo(
-    () => Array.from(new Set(directionRows.map((s) => s.pod))),
-    [directionRows]
+    () => Array.from(new Set(activeRows.map((s) => s.pod))),
+    [activeRows]
   );
 
   const filtered = useMemo(() => {
     const q = vesselQuery.trim().toLowerCase();
-    return directionRows.filter((row) => {
+    return activeRows.filter((row) => {
       if (selectedPol !== "ALL" && row.pol !== selectedPol) return false;
       if (selectedPod !== "ALL" && row.pod !== selectedPod) return false;
       if (
@@ -86,7 +103,7 @@ export function SailingScheduleBoard({
       }
       return true;
     });
-  }, [directionRows, selectedPol, selectedPod, vesselQuery]);
+  }, [activeRows, selectedPol, selectedPod, vesselQuery]);
 
   // Only visible when schedule details exist
   if (!loaded || schedules.length === 0) {
@@ -94,7 +111,7 @@ export function SailingScheduleBoard({
   }
 
   const visibleRows = compact ? filtered.slice(0, 8) : filtered;
-  const showStuffingCol = visibleRows.some((r) => Boolean(r.stuffingAt));
+  const showStuffingCol = directionTab === "export" || visibleRows.some((r) => Boolean(r.stuffingAt));
 
   const boardContent = (
     <div className="space-y-6">
@@ -122,83 +139,165 @@ export function SailingScheduleBoard({
         </div>
       ) : null}
 
-      {/* Filter Controls */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        {/* Direction Switcher (All / Import / Export) */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
-          <div className="inline-flex flex-wrap gap-1.5 rounded-xl bg-slate-100 p-1">
-            {[
-              { key: "all" as const, label: `All Sailings (${schedules.length})` },
-              { key: "import" as const, label: `Import to Chennai (${importCount})` },
-              { key: "export" as const, label: `Export ex-Chennai (${exportCount})` },
-            ].map((tab) => (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => {
-                  setDirectionFilter(tab.key);
-                  setSelectedPol("ALL");
-                  setSelectedPod("ALL");
-                }}
-                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
-                  directionFilter === tab.key
-                    ? "bg-[#042D6E] text-white shadow-sm"
-                    : "text-slate-600 hover:bg-white/70 hover:text-[#042D6E]"
+      {/* Separate Import / Export Schedule Selector */}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <button
+          type="button"
+          onClick={() => {
+            setDirectionTab("import");
+            setSelectedPol("ALL");
+            setSelectedPod("ALL");
+            setVesselQuery("");
+          }}
+          className={`group flex items-center justify-between rounded-2xl border p-4 text-left transition sm:p-5 ${
+            directionTab === "import"
+              ? "border-[#0398F0] bg-[#042D6E] text-white shadow-md shadow-[#042D6E]/15"
+              : "border-slate-200 bg-white text-[#042D6E] hover:border-[#0398F0]/50 hover:bg-[#F7FAFF]"
+          }`}
+        >
+          <div className="flex items-center gap-3.5">
+            <div
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition ${
+                directionTab === "import"
+                  ? "bg-[#0398F0] text-white"
+                  : "bg-[#0398F0]/10 text-[#0398F0]"
+              }`}
+            >
+              <ArrowDownLeft className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-display text-base font-bold sm:text-lg">
+                  Import Schedule
+                </span>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                    directionTab === "import"
+                      ? "bg-white/15 text-sky-100"
+                      : "bg-[#0398F0]/10 text-[#0277C2]"
+                  }`}
+                >
+                  {importRows.length} Sailings
+                </span>
+              </div>
+              <p
+                className={`mt-0.5 text-xs ${
+                  directionTab === "import" ? "text-sky-200" : "text-slate-500"
                 }`}
               >
-                {tab.label}
-              </button>
-            ))}
+                Inbound LCL / FCL into Chennai · {importPolCount} Origin Ports
+              </p>
+            </div>
           </div>
-          <p className="text-[11px] font-medium text-slate-500">
-            {directionFilter === "export"
-              ? "Exports ex-Chennai · Stuffing at TRIWAY CFS"
-              : directionFilter === "import"
-              ? "Direct LCL / FCL Consolidation into Chennai"
-              : "LCL / FCL Import & Export Consolidation"}
-          </p>
-        </div>
+          <ArrowRight
+            className={`h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 ${
+              directionTab === "import" ? "text-[#0398F0]" : "text-slate-400"
+            }`}
+            aria-hidden="true"
+          />
+        </button>
 
+        <button
+          type="button"
+          onClick={() => {
+            setDirectionTab("export");
+            setSelectedPol("ALL");
+            setSelectedPod("ALL");
+            setVesselQuery("");
+          }}
+          className={`group flex items-center justify-between rounded-2xl border p-4 text-left transition sm:p-5 ${
+            directionTab === "export"
+              ? "border-[#04A6A8] bg-[#042D6E] text-white shadow-md shadow-[#042D6E]/15"
+              : "border-slate-200 bg-white text-[#042D6E] hover:border-[#04A6A8]/60 hover:bg-[#F7FAFF]"
+          }`}
+        >
+          <div className="flex items-center gap-3.5">
+            <div
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition ${
+                directionTab === "export"
+                  ? "bg-[#04A6A8] text-white"
+                  : "bg-[#04A6A8]/15 text-[#037577]"
+              }`}
+            >
+              <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-display text-base font-bold sm:text-lg">
+                  Export Schedule
+                </span>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                    directionTab === "export"
+                      ? "bg-white/15 text-teal-100"
+                      : "bg-[#04A6A8]/15 text-[#037577]"
+                  }`}
+                >
+                  {exportRows.length} Sailings
+                </span>
+              </div>
+              <p
+                className={`mt-0.5 text-xs ${
+                  directionTab === "export" ? "text-teal-200" : "text-slate-500"
+                }`}
+              >
+                Ex-Chennai outbound · {exportPodCount} Destinations · TRIWAY CFS
+              </p>
+            </div>
+          </div>
+          <ArrowRight
+            className={`h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 ${
+              directionTab === "export" ? "text-[#04A6A8]" : "text-slate-400"
+            }`}
+            aria-hidden="true"
+          />
+        </button>
+      </div>
+
+      {/* Filter Controls scoped cleanly to the selected Import or Export schedule */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
         <div className="grid gap-3 md:grid-cols-12 md:items-end">
-          <div className="md:col-span-4">
-            <label htmlFor="sched-pol" className="mb-1 block text-xs font-semibold text-slate-700">
-              Origin Port (POL)
-            </label>
-            <select
-              id="sched-pol"
-              value={selectedPol}
-              onChange={(e) => setSelectedPol(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-2.5 text-sm font-medium text-[#0B1D3A] focus:border-[#008CE6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#008CE6]/25"
-            >
-              <option value="ALL">All Origin Ports ({polOptions.length})</option>
-              {polOptions.map((pol) => (
-                <option key={pol} value={pol}>
-                  {pol}
-                </option>
-              ))}
-            </select>
-          </div>
+          {directionTab === "import" ? (
+            <div className="md:col-span-5">
+              <label htmlFor="sched-pol" className="mb-1 block text-xs font-semibold text-slate-700">
+                Origin Port (POL → CHENNAI)
+              </label>
+              <select
+                id="sched-pol"
+                value={selectedPol}
+                onChange={(e) => setSelectedPol(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-2.5 text-sm font-medium text-[#0B1D3A] focus:border-[#008CE6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#008CE6]/25"
+              >
+                <option value="ALL">All Import Origin Ports ({polOptions.length})</option>
+                {polOptions.map((pol) => (
+                  <option key={pol} value={pol}>
+                    {pol}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : (
+            <div className="md:col-span-5">
+              <label htmlFor="sched-pod" className="mb-1 block text-xs font-semibold text-slate-700">
+                Destination Port (CHENNAI → POD)
+              </label>
+              <select
+                id="sched-pod"
+                value={selectedPod}
+                onChange={(e) => setSelectedPod(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-2.5 text-sm font-medium text-[#0B1D3A] focus:border-[#04A6A8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#04A6A8]/25"
+              >
+                <option value="ALL">All Export Destinations ({podOptions.length})</option>
+                {podOptions.map((pod) => (
+                  <option key={pod} value={pod}>
+                    {pod}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
-          <div className="md:col-span-3">
-            <label htmlFor="sched-pod" className="mb-1 block text-xs font-semibold text-slate-700">
-              Destination Port (POD)
-            </label>
-            <select
-              id="sched-pod"
-              value={selectedPod}
-              onChange={(e) => setSelectedPod(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-2.5 text-sm font-medium text-[#0B1D3A] focus:border-[#008CE6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#008CE6]/25"
-            >
-              <option value="ALL">All Destinations ({podOptions.length})</option>
-              {podOptions.map((pod) => (
-                <option key={pod} value={pod}>
-                  {pod}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="md:col-span-5">
+          <div className="md:col-span-7">
             <label htmlFor="sched-search" className="mb-1 block text-xs font-semibold text-slate-700">
               Search Vessel / Voyage / Port
             </label>
@@ -212,27 +311,31 @@ export function SailingScheduleBoard({
                 type="text"
                 value={vesselQuery}
                 onChange={(e) => setVesselQuery(e.target.value)}
-                placeholder="e.g. MAERSK TUKANG, HMM LIME, HAMBURG..."
+                placeholder={
+                  directionTab === "import"
+                    ? "e.g. MAERSK TUKANG, HMM LIME, HAMBURG..."
+                    : "e.g. MAERSK SEOUL, TS SINGAPORE, ROTTERDAM, TRIWAY CFS..."
+                }
                 className="w-full rounded-lg border border-slate-300 bg-slate-50/70 py-2.5 pl-9 pr-3 text-sm text-[#0B1D3A] focus:border-[#008CE6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#008CE6]/25"
               />
             </div>
           </div>
         </div>
 
-        {/* Quick Port Chips (POD chips in Export mode, POL chips otherwise) */}
+        {/* Quick Port Chips */}
         <div className="mt-3.5 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3">
-          {directionFilter === "export" ? (
+          {directionTab === "export" ? (
             <>
               <button
                 type="button"
                 onClick={() => setSelectedPod("ALL")}
                 className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                   selectedPod === "ALL"
-                    ? "bg-[#071327] text-white"
+                    ? "bg-[#042D6E] text-white"
                     : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                 }`}
               >
-                All Export PODs
+                All Export Destinations
               </button>
               {podOptions.map((pod) => (
                 <button
@@ -241,7 +344,7 @@ export function SailingScheduleBoard({
                   onClick={() => setSelectedPod(pod)}
                   className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                     selectedPod === pod
-                      ? "bg-[#008CE6] text-white"
+                      ? "bg-[#04A6A8] text-white"
                       : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                   }`}
                 >
@@ -256,11 +359,11 @@ export function SailingScheduleBoard({
                 onClick={() => setSelectedPol("ALL")}
                 className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                   selectedPol === "ALL"
-                    ? "bg-[#071327] text-white"
+                    ? "bg-[#042D6E] text-white"
                     : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                 }`}
               >
-                All POLs
+                All Import Origins
               </button>
               {polOptions.map((pol) => (
                 <button
@@ -269,7 +372,7 @@ export function SailingScheduleBoard({
                   onClick={() => setSelectedPol(pol)}
                   className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                     selectedPol === pol
-                      ? "bg-[#008CE6] text-white"
+                      ? "bg-[#0398F0] text-white"
                       : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                   }`}
                 >
@@ -284,10 +387,20 @@ export function SailingScheduleBoard({
       {/* Sailing Table */}
       <div className="overflow-hidden rounded-2xl border border-[#042D6E]/15 bg-white shadow-md shadow-[#042D6E]/5">
         <div className="relative flex flex-wrap items-center justify-between gap-2 bg-[#042D6E] px-5 py-4 text-xs text-white">
-          <div className="flex items-center gap-2 font-semibold">
+          <div className="flex flex-wrap items-center gap-2 font-semibold">
             <Ship className="h-4 w-4 text-[#0398F0]" aria-hidden="true" />
+            <span
+              className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                directionTab === "export"
+                  ? "bg-[#04A6A8] text-white"
+                  : "bg-[#0398F0] text-white"
+              }`}
+            >
+              {directionTab === "export" ? "Export Schedule" : "Import Schedule"}
+            </span>
             <span>
-              Showing {visibleRows.length} of {filtered.length} sailing
+              Showing {visibleRows.length} of {filtered.length}{" "}
+              {directionTab === "export" ? "export" : "import"} sailing
               {filtered.length === 1 ? "" : "s"}
             </span>
           </div>
@@ -300,8 +413,8 @@ export function SailingScheduleBoard({
                   setExportingPdf(true);
                   try {
                     await exportSailingSchedulePdf(filtered, {
-                      pol: selectedPol,
-                      pod: selectedPod,
+                      pol: directionTab === "export" ? "CHENNAI" : selectedPol,
+                      pod: directionTab === "import" ? "CHENNAI" : selectedPod,
                     });
                   } finally {
                     setExportingPdf(false);
@@ -314,7 +427,7 @@ export function SailingScheduleBoard({
                 ) : (
                   <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
-                Export PDF
+                {directionTab === "export" ? "Export Export PDF" : "Export Import PDF"}
               </button>
             ) : null}
             <Link
@@ -332,11 +445,10 @@ export function SailingScheduleBoard({
 
         {filtered.length === 0 ? (
           <div className="p-10 text-center text-sm text-slate-600">
-            No sailings match the selected filter.{" "}
+            No {directionTab} sailings match the selected filter.{" "}
             <button
               type="button"
               onClick={() => {
-                setDirectionFilter("all");
                 setSelectedPol("ALL");
                 setSelectedPod("ALL");
                 setVesselQuery("");
