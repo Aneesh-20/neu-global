@@ -1,0 +1,352 @@
+[
+  {
+    "id": "HAMBURG::CHENNAI::MAERSK-TUKANG-/-650E",
+    "pol": "HAMBURG",
+    "pod": "CHENNAI",
+    "vesselVoyage": "MAERSK TUKANG / 650E",
+    "cfsClosing": "2026-12-07",
+    "etd": "2026-12-13",
+    "eta": "2027-01-09",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "HAMBURG::CHENNAI::CORNELIA-MAERSK-/-651E",
+    "pol": "HAMBURG",
+    "pod": "CHENNAI",
+    "vesselVoyage": "CORNELIA MAERSK / 651E",
+    "cfsClosing": "2026-12-14",
+    "etd": "2026-12-21",
+    "eta": "2027-01-16",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "HAMBURG::CHENNAI::SAN-FELIPE-/-652E",
+    "pol": "HAMBURG",
+    "pod": "CHENNAI",
+    "vesselVoyage": "SAN FELIPE / 652E",
+    "cfsClosing": "2026-12-21",
+    "etd": "2026-12-28",
+    "eta": "2027-01-23",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "GENOA::CHENNAI::HMM-LIME-/-002E",
+    "pol": "GENOA",
+    "pod": "CHENNAI",
+    "vesselVoyage": "HMM LIME / 002E",
+    "cfsClosing": "2026-12-04",
+    "etd": "2026-12-11",
+    "eta": "2027-01-22",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "GENOA::CHENNAI::HMM-CLOVER-/-004E",
+    "pol": "GENOA",
+    "pod": "CHENNAI",
+    "vesselVoyage": "HMM CLOVER / 004E",
+    "cfsClosing": "2026-12-11",
+    "etd": "2026-12-18",
+    "eta": "2027-01-29",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "GENOA::CHENNAI::HMM-GREEN-/-0005E",
+    "pol": "GENOA",
+    "pod": "CHENNAI",
+    "vesselVoyage": "HMM GREEN / 0005E",
+    "cfsClosing": "2026-12-23",
+    "etd": "2026-12-30",
+    "eta": "2027-02-11",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "LONDON-GATEWAY::CHENNAI::MAERSK-TUKANG-/-650E",
+    "pol": "LONDON GATEWAY",
+    "pod": "CHENNAI",
+    "vesselVoyage": "MAERSK TUKANG / 650E",
+    "cfsClosing": "2026-12-03",
+    "etd": "2026-12-09",
+    "eta": "2027-01-08",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "LONDON-GATEWAY::CHENNAI::CORNELIA-MAERSK-/-651E",
+    "pol": "LONDON GATEWAY",
+    "pod": "CHENNAI",
+    "vesselVoyage": "CORNELIA MAERSK / 651E",
+    "cfsClosing": "2026-12-10",
+    "etd": "2026-12-16",
+    "eta": "2027-01-15",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "LONDON-GATEWAY::CHENNAI::SAN-FELIPE-/-652E",
+    "pol": "LONDON GATEWAY",
+    "pod": "CHENNAI",
+    "vesselVoyage": "SAN FELIPE / 652E",
+    "cfsClosing": "2026-12-17",
+    "etd": "2026-12-23",
+    "eta": "2027-01-22",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "ROTTERDAM::CHENNAI::ONE-REINFORCEMENT-/-0011E",
+    "pol": "ROTTERDAM",
+    "pod": "CHENNAI",
+    "vesselVoyage": "ONE REINFORCEMENT / 0011E",
+    "cfsClosing": "2026-12-03",
+    "etd": "2026-12-07",
+    "eta": "2027-01-29",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "ROTTERDAM::CHENNAI::ONE-REASSURANCE-/-259E",
+    "pol": "ROTTERDAM",
+    "pod": "CHENNAI",
+    "vesselVoyage": "ONE REASSURANCE / 259E",
+    "cfsClosing": "2026-12-24",
+    "etd": "2026-12-28",
+    "eta": "2027-02-11",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "NEW-YORK::CHENNAI::ONE-MANCHESTER-/-047W",
+    "pol": "NEW YORK",
+    "pod": "CHENNAI",
+    "vesselVoyage": "ONE MANCHESTER / 047W",
+    "cfsClosing": "01-12-026",
+    "etd": "2026-12-08",
+    "eta": "2027-01-24",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "NEW-YORK::CHENNAI::YM-WINNER-/-050W",
+    "pol": "NEW YORK",
+    "pod": "CHENNAI",
+    "vesselVoyage": "YM WINNER / 050W",
+    "cfsClosing": "2026-12-07",
+    "etd": "2026-12-19",
+    "eta": "2027-02-12",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "NEW-YORK::CHENNAI::YM-WORTH-/-053W",
+    "pol": "NEW YORK",
+    "pod": "CHENNAI",
+    "vesselVoyage": "YM WORTH / 053W",
+    "cfsClosing": "2026-12-21",
+    "etd": "2026-12-31",
+    "eta": "2027-02-21",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "NEW-YORK::CHENNAI::YM-TRANQUILITY-/-021W",
+    "pol": "NEW YORK",
+    "pod": "CHENNAI",
+    "vesselVoyage": "YM TRANQUILITY / 021W",
+    "cfsClosing": "2026-12-30",
+    "etd": "2026-01-09",
+    "eta": "2027-02-26",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "SHEKOU::CHENNAI::TS-SHEKOU-/-2608W",
+    "pol": "SHEKOU",
+    "pod": "CHENNAI",
+    "vesselVoyage": "TS SHEKOU / 2608W",
+    "cfsClosing": "2026-12-03",
+    "etd": "2026-12-10",
+    "eta": "2026-12-19",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "SHEKOU::CHENNAI::SNL-ZHANGJIAGA-/-2601W",
+    "pol": "SHEKOU",
+    "pod": "CHENNAI",
+    "vesselVoyage": "SNL ZHANGJIAGA / 2601W",
+    "cfsClosing": "2026-12-10",
+    "etd": "2026-12-17",
+    "eta": "2026-12-26",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "SHEKOU::CHENNAI::SNL-HAIKOU-/-2610W",
+    "pol": "SHEKOU",
+    "pod": "CHENNAI",
+    "vesselVoyage": "SNL HAIKOU / 2610W",
+    "cfsClosing": "2026-12-17",
+    "etd": "2026-12-24",
+    "eta": "2027-01-03",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "SHEKOU::CHENNAI::XIN-WEN-ZHOU-/-185W",
+    "pol": "SHEKOU",
+    "pod": "CHENNAI",
+    "vesselVoyage": "XIN WEN ZHOU / 185W",
+    "cfsClosing": "2026-12-24",
+    "etd": "2026-12-31",
+    "eta": "2027-01-11",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "SHENZHEN::CHENNAI::TS-SHEKOU-/-2608W",
+    "pol": "SHENZHEN",
+    "pod": "CHENNAI",
+    "vesselVoyage": "TS SHEKOU / 2608W",
+    "cfsClosing": "2026-12-04",
+    "etd": "2026-12-10",
+    "eta": "2026-12-19",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "SHENZHEN::CHENNAI::SNL-ZHANGJIAGA-/-2601W",
+    "pol": "SHENZHEN",
+    "pod": "CHENNAI",
+    "vesselVoyage": "SNL ZHANGJIAGA / 2601W",
+    "cfsClosing": "2026-12-11",
+    "etd": "2026-12-17",
+    "eta": "2026-12-26",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "SHENZHEN::CHENNAI::SNL-HAIKOU-/-2610W",
+    "pol": "SHENZHEN",
+    "pod": "CHENNAI",
+    "vesselVoyage": "SNL HAIKOU / 2610W",
+    "cfsClosing": "2026-12-18",
+    "etd": "2026-12-24",
+    "eta": "2027-01-03",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "SHENZHEN::CHENNAI::XIN-WEN-ZHOU-/-185W",
+    "pol": "SHENZHEN",
+    "pod": "CHENNAI",
+    "vesselVoyage": "XIN WEN ZHOU / 185W",
+    "cfsClosing": "2026-12-25",
+    "etd": "2026-12-31",
+    "eta": "2027-01-11",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "GUANGZHOU::CHENNAI::TS-SHEKOU-/-2608W",
+    "pol": "GUANGZHOU",
+    "pod": "CHENNAI",
+    "vesselVoyage": "TS SHEKOU / 2608W",
+    "cfsClosing": "2026-12-03",
+    "etd": "2026-12-10",
+    "eta": "2026-12-19",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "GUANGZHOU::CHENNAI::SNL-ZHANGJIAGA-/-2601W",
+    "pol": "GUANGZHOU",
+    "pod": "CHENNAI",
+    "vesselVoyage": "SNL ZHANGJIAGA / 2601W",
+    "cfsClosing": "2026-12-10",
+    "etd": "2026-12-17",
+    "eta": "2026-12-26",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "GUANGZHOU::CHENNAI::SNL-HAIKOU-/-2610W",
+    "pol": "GUANGZHOU",
+    "pod": "CHENNAI",
+    "vesselVoyage": "SNL HAIKOU / 2610W",
+    "cfsClosing": "2026-12-17",
+    "etd": "2026-12-24",
+    "eta": "2027-01-03",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "GUANGZHOU::CHENNAI::XIN-WEN-ZHOU-/-185W",
+    "pol": "GUANGZHOU",
+    "pod": "CHENNAI",
+    "vesselVoyage": "XIN WEN ZHOU / 185W",
+    "cfsClosing": "2026-12-24",
+    "etd": "2026-12-31",
+    "eta": "2027-01-11",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "HO-CHI-MINH-CITY::CHENNAI::RACHA-BHUM-/-216W",
+    "pol": "HO CHI MINH CITY",
+    "pod": "CHENNAI",
+    "vesselVoyage": "RACHA BHUM / 216W",
+    "cfsClosing": "2026-12-04",
+    "etd": "2026-12-06",
+    "eta": "2026-12-19",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "HO-CHI-MINH-CITY::CHENNAI::EVER-BRAVE-/-107W",
+    "pol": "HO CHI MINH CITY",
+    "pod": "CHENNAI",
+    "vesselVoyage": "EVER BRAVE / 107W",
+    "cfsClosing": "2026-12-11",
+    "etd": "2026-12-13",
+    "eta": "2026-12-26",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "HO-CHI-MINH-CITY::CHENNAI::ZHONG-GU-XIONG-AN-/-014W",
+    "pol": "HO CHI MINH CITY",
+    "pod": "CHENNAI",
+    "vesselVoyage": "ZHONG GU XIONG AN / 014W",
+    "cfsClosing": "2026-12-18",
+    "etd": "2026-12-20",
+    "eta": "2027-01-02",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "HO-CHI-MINH-CITY::CHENNAI::WAN-HAI-317-/-250W",
+    "pol": "HO CHI MINH CITY",
+    "pod": "CHENNAI",
+    "vesselVoyage": "WAN HAI 317 / 250W",
+    "cfsClosing": "2026-12-25",
+    "etd": "2026-12-29",
+    "eta": "2027-01-11",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "BANGKOK::CHENNAI::DAPHNE-/-637W",
+    "pol": "BANGKOK",
+    "pod": "CHENNAI",
+    "vesselVoyage": "DAPHNE / 637W",
+    "cfsClosing": "2026-12-04",
+    "etd": "2026-12-12",
+    "eta": "2026-12-21",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "BANGKOK::CHENNAI::HAN-HUI-/2649W",
+    "pol": "BANGKOK",
+    "pod": "CHENNAI",
+    "vesselVoyage": "HAN HUI /2649W",
+    "cfsClosing": "2026-12-11",
+    "etd": "2026-12-16",
+    "eta": "2026-12-26",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "BANGKOK::CHENNAI::XIN-HANG-ZHOU-/-222W",
+    "pol": "BANGKOK",
+    "pod": "CHENNAI",
+    "vesselVoyage": "XIN HANG ZHOU / 222W",
+    "cfsClosing": "2026-12-18",
+    "etd": "2026-12-24",
+    "eta": "2027-01-03",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  },
+  {
+    "id": "BANGKOK::CHENNAI::DAPHNE-/-638W",
+    "pol": "BANGKOK",
+    "pod": "CHENNAI",
+    "vesselVoyage": "DAPHNE / 638W",
+    "cfsClosing": "2026-12-22",
+    "etd": "2026-12-27",
+    "eta": "2027-01-06",
+    "updatedAt": "2026-12-01T16:57:00.000Z"
+  }
+]
