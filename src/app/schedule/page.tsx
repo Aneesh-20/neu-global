@@ -18,6 +18,8 @@ export default function SchedulePage() {
         title="Active vessel sailings & CFS cutoffs"
         description="Browse current POL-to-POD vessel rotations, CFS cargo closing dates, departure ETD, and estimated port arrival schedules."
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Schedule" }]}
+        secondaryActionLabel="Weekly Schedule"
+        secondaryActionHref="/weekly-schedule"
         actionLabel="Book / Request Quote"
         actionHref="/request-quote?mode=Ocean%20Freight"
       />

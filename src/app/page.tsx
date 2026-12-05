@@ -177,10 +177,17 @@ export default function HomePage() {
               </Link>
               <Link
                 href="/track-shipment"
-                className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:border-white/50 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008CE6]"
+                className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-5 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:border-white/50 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008CE6]"
               >
                 <Ship className="h-4 w-4" aria-hidden="true" />
                 Sailing Schedule
+              </Link>
+              <Link
+                href="/weekly-schedule"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#F5A800]/50 bg-[#F5A800]/15 px-5 py-3.5 text-sm font-semibold text-[#FDE68A] backdrop-blur-sm transition hover:bg-[#F5A800] hover:text-[#071327] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5A800]"
+              >
+                Weekly Schedule
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
 

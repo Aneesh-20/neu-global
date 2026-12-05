@@ -136,6 +136,14 @@ export function Footer() {
               ))}
               <li>
                 <Link
+                  href="/weekly-schedule"
+                  className="text-slate-300/85 transition-colors hover:text-white"
+                >
+                  Weekly Schedule
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/admin/tracking"
                   className="text-[#7CC8FF] transition-colors hover:text-white"
                 >

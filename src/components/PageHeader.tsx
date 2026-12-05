@@ -8,6 +8,8 @@ interface PageHeaderProps {
   breadcrumbs?: { label: string; href?: string }[];
   actionLabel?: string;
   actionHref?: string;
+  secondaryActionLabel?: string;
+  secondaryActionHref?: string;
 }
 
 export function PageHeader({
@@ -17,6 +19,8 @@ export function PageHeader({
   breadcrumbs,
   actionLabel,
   actionHref,
+  secondaryActionLabel,
+  secondaryActionHref,
 }: PageHeaderProps) {
   return (
     <section className="relative overflow-hidden bg-[#071327] pt-32 pb-16 sm:pt-36 sm:pb-20 text-white">
@@ -67,15 +71,26 @@ export function PageHeader({
             </p>
           </div>
 
-          {actionLabel && actionHref ? (
-            <div className="shrink-0">
-              <Link
-                href={actionHref}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#008CE6] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-[#008CE6]/25 transition hover:bg-[#0077C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5A800]"
-              >
-                {actionLabel}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+          {(actionLabel && actionHref) || (secondaryActionLabel && secondaryActionHref) ? (
+            <div className="flex shrink-0 flex-wrap items-center gap-3">
+              {secondaryActionLabel && secondaryActionHref ? (
+                <Link
+                  href={secondaryActionHref}
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:border-white/50 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008CE6]"
+                >
+                  {secondaryActionLabel}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              ) : null}
+              {actionLabel && actionHref ? (
+                <Link
+                  href={actionHref}
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#008CE6] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-[#008CE6]/25 transition hover:bg-[#0077C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5A800]"
+                >
+                  {actionLabel}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              ) : null}
             </div>
           ) : null}
         </div>

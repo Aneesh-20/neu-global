@@ -129,13 +129,22 @@ export function SailingScheduleBoard({
               lanes.
             </p>
           </div>
-          <Link
-            href="/schedule"
-            className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-[#008CE6] hover:text-[#0077C7]"
-          >
-            View all {schedules.length} sailings
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          <div className="flex shrink-0 flex-wrap items-center gap-3">
+            <Link
+              href="/weekly-schedule"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#F5A800]/60 bg-[#F5A800]/15 px-3.5 py-2 text-xs font-semibold text-[#9A5B00] transition hover:bg-[#F5A800] hover:text-[#071327]"
+            >
+              Weekly Schedule (Week 50)
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/schedule"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[#008CE6] hover:text-[#0077C7]"
+            >
+              View all {schedules.length} sailings
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       ) : null}
 

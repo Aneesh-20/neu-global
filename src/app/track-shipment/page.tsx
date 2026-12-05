@@ -17,6 +17,8 @@ export default function TrackShipmentPage() {
         title="Sailing Schedule & Route Lookup"
         description="Enter an Origin and Destination port to inspect all active vessel schedules, CFS cutoffs, ETD/ETA, and matching shipments—or look up a specific Booking, B/L, or AWB number."
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Sailing Schedule" }]}
+        secondaryActionLabel="Weekly Schedule"
+        secondaryActionHref="/weekly-schedule"
         actionLabel="View All Sailings"
         actionHref="/schedule"
       />

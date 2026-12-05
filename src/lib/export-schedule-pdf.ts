@@ -109,7 +109,12 @@ function truncateText(text: string, maxLen: number): string {
 
 export async function exportSailingSchedulePdf(
   rows: ScheduleRecord[],
-  routeContext?: { pol?: string; pod?: string }
+  routeContext?: {
+    pol?: string;
+    pod?: string;
+    titlePrefix?: string;
+    filePrefix?: string;
+  }
 ): Promise<void> {
   if (!rows || rows.length === 0) return;
 
@@ -194,8 +199,9 @@ export async function exportSailingSchedulePdf(
     doc.setFont("helvetica", "bold");
     doc.setFontSize(10.5);
     doc.setTextColor(255, 255, 255);
+    const ribbonPrefix = routeContext?.titlePrefix || "OCEAN SAILING SCHEDULE";
     doc.text(
-      `OCEAN SAILING SCHEDULE   ·   ${titlePol}  ->  ${titlePod}`,
+      `${ribbonPrefix}   ·   ${titlePol}  ->  ${titlePod}`,
       marginX + 6,
       43
     );
@@ -366,5 +372,6 @@ export async function exportSailingSchedulePdf(
 
   const safePol = titlePol.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const safePod = titlePod.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  doc.save(`nue-global-sailing-schedule-${safePol}-${safePod}.pdf`);
+  const basePrefix = routeContext?.filePrefix || "nue-global-sailing-schedule";
+  doc.save(`${basePrefix}-${safePol}-${safePod}.pdf`);
 }

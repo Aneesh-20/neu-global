@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, ArrowUpRight, Ship } from "lucide-react";
+import { Menu, X, ArrowUpRight, CalendarDays, Ship } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { BrandLogo } from "./BrandLogo";
 
@@ -90,10 +90,10 @@ export function Navbar() {
         </nav>
 
         {/* Desktop CTAs */}
-        <div className="hidden items-center gap-2.5 xl:flex">
+        <div className="hidden items-center gap-2 xl:flex">
           <Link
             href="/track-shipment"
-            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-3.5 py-2 text-[13px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008CE6] ${
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-2 text-[12.5px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008CE6] ${
               isSolid
                 ? "border-slate-300 text-[#0B1D3A] hover:border-[#008CE6] hover:text-[#008CE6]"
                 : "border-white/30 bg-white/10 text-white backdrop-blur-sm hover:border-white/60 hover:bg-white/20"
@@ -103,8 +103,19 @@ export function Navbar() {
             Sailing Schedule
           </Link>
           <Link
+            href="/weekly-schedule"
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-2 text-[12.5px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5A800] ${
+              isSolid
+                ? "border-[#F5A800]/60 bg-[#F5A800]/10 text-[#9A5B00] hover:bg-[#F5A800]/20"
+                : "border-[#F5A800]/50 bg-[#F5A800]/15 text-[#FDE68A] backdrop-blur-sm hover:border-[#F5A800] hover:bg-[#F5A800]/25"
+            }`}
+          >
+            <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+            Weekly Schedule
+          </Link>
+          <Link
             href="/request-quote"
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#008CE6] px-4 py-2 text-[13px] font-semibold text-white shadow-sm shadow-[#008CE6]/30 transition-all hover:bg-[#0077C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5A800]"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#008CE6] px-3.5 py-2 text-[12.5px] font-semibold text-white shadow-sm shadow-[#008CE6]/30 transition-all hover:bg-[#0077C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5A800]"
           >
             Request a Quote
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -170,8 +181,14 @@ export function Navbar() {
               Sailing Schedule
             </Link>
             <Link
+              href="/weekly-schedule"
+              className="flex items-center justify-center gap-1.5 rounded-lg border border-[#F5A800]/60 bg-[#F5A800]/10 px-3 py-2.5 text-sm font-semibold text-[#9A5B00] hover:bg-[#F5A800]/20"
+            >
+              Weekly Schedule
+            </Link>
+            <Link
               href="/request-quote"
-              className="flex items-center justify-center gap-1.5 rounded-lg bg-[#008CE6] px-3 py-2.5 text-sm font-semibold text-white hover:bg-[#0077C7]"
+              className="col-span-2 flex items-center justify-center gap-1.5 rounded-lg bg-[#008CE6] px-3 py-2.5 text-sm font-semibold text-white hover:bg-[#0077C7]"
             >
               Request a Quote
             </Link>
