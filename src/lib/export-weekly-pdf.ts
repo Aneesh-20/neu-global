@@ -1,6 +1,9 @@
 import { jsPDF } from "jspdf";
 import { siteConfig } from "@/config/site";
+import type { ScheduleRecord } from "@/lib/schedule-store";
 import type { WeeklyScheduleRecord } from "@/lib/weekly-schedule-store";
+
+type AnyScheduleRow = ScheduleRecord & Partial<Pick<WeeklyScheduleRecord, "weekLabel" | "regionGroup">>;
 
 function formatDdmmyyyy(raw: string): string {
   const clean = raw.trim();
@@ -9,6 +12,16 @@ function formatDdmmyyyy(raw: string): string {
     return `${iso[3]}-${iso[2]}-${iso[1]}`;
   }
   return clean || "—";
+}
+
+function fitCellText(doc: jsPDF, text: string, maxWidthMm: number): string {
+  const clean = text.trim();
+  if (doc.getTextWidth(clean) <= maxWidthMm) return clean;
+  let cut = clean.length;
+  while (cut > 3 && doc.getTextWidth(`${clean.slice(0, cut)}…`) > maxWidthMm) {
+    cut -= 1;
+  }
+  return `${clean.slice(0, Math.max(1, cut))}…`;
 }
 
 async function loadImageAsset(
@@ -43,34 +56,53 @@ async function loadImageAsset(
 
 export interface WeeklySectionGroup {
   title: string;
-  rows: WeeklyScheduleRecord[];
+  rows: AnyScheduleRow[];
 }
 
 export function groupWeeklyRows(
-  rows: WeeklyScheduleRecord[],
+  rows: AnyScheduleRow[],
   direction: "import" | "export"
 ): WeeklySectionGroup[] {
   if (direction === "import") {
-    const order: string[] = [];
-    const map = new Map<string, WeeklyScheduleRecord[]>();
-    for (const r of rows) {
-      const key = r.regionGroup || "DIRECT IMPORT CORRIDORS";
-      if (!map.has(key)) {
-        order.push(key);
-        map.set(key, []);
+    const hasExplicitRegions = rows.some((r) => Boolean(r.regionGroup));
+    if (hasExplicitRegions) {
+      const order: string[] = [];
+      const map = new Map<string, AnyScheduleRow[]>();
+      for (const r of rows) {
+        const key = r.regionGroup || "DIRECT IMPORT CORRIDORS";
+        if (!map.has(key)) {
+          order.push(key);
+          map.set(key, []);
+        }
+        map.get(key)!.push(r);
       }
-      map.get(key)!.push(r);
+      return order.map((title) => ({ title, rows: map.get(title)! }));
     }
-    return order.map((title) => ({ title, rows: map.get(title)! }));
+
+    const europeUsa = new Set([
+      "HAMBURG",
+      "GENOA",
+      "LONDON GATEWAY",
+      "LONDON GATE",
+      "ROTTERDAM",
+      "NEW YORK",
+      "ATLANTA",
+    ]);
+    const asiaRows = rows.filter((r) => !europeUsa.has(r.pol.toUpperCase()));
+    const westRows = rows.filter((r) => europeUsa.has(r.pol.toUpperCase()));
+    const groups: WeeklySectionGroup[] = [];
+    if (westRows.length > 0) groups.push({ title: "EUROPE & U.S.A TO CHENNAI", rows: westRows });
+    if (asiaRows.length > 0) groups.push({ title: "CHINA & FAR-EAST TO CHENNAI", rows: asiaRows });
+    return groups;
   }
 
   const asiaPods = new Set([
+    "COLOMBO",
     "SINGAPORE",
     "PORT KLANG",
     "LEAM CHABANG",
     "HO CHI MINH",
     "HAIPHONG",
-    "COLOMBO",
     "BUSAN",
     "SHANGHAI",
   ]);
@@ -87,31 +119,46 @@ export function groupWeeklyRows(
 }
 
 /**
- * Generates a single-sheet Portrait A4 weekly flyer PDF matching the official
- * nue-Global Logistics weekly schedule bulletin layout.
+ * Generates a single-page Portrait flyer PDF matching the official
+ * nue-Global Logistics schedule bulletin layout (never splits across multiple pages).
  */
 export async function exportWeeklyBulletinPdf(options: {
   direction: "import" | "export";
-  weekLabel: string;
-  rows: WeeklyScheduleRecord[];
+  weekLabel?: string;
+  titleOverride?: string;
+  subTitleOverride?: string;
+  fileName?: string;
+  rows: AnyScheduleRow[];
 }): Promise<void> {
-  const { direction, weekLabel, rows } = options;
+  const { direction, weekLabel, titleOverride, subTitleOverride, fileName, rows } = options;
   if (!rows || rows.length === 0) return;
+
+  const sections = groupWeeklyRows(rows, direction);
+  const topFixedMm = 79.5; // header banner + navy/teal ribbons + table column header
+  const footerHeightMm = 42;
+  const secBannerH = 6.6;
+  const secGapMm = 1.6;
+  const sectionsOverhead = sections.length * (secBannerH + secGapMm);
+
+  // Use standard Portrait A4 (297mm) when <= 28 rows; extend single poster height smoothly for larger sheets so it is ALWAYS 1 page.
+  const minComfortableRowH = 6.2;
+  const requiredPageH =
+    topFixedMm + sectionsOverhead + rows.length * minComfortableRowH + footerHeightMm;
+  const pageW = 210;
+  const pageH = Math.max(297, Math.ceil(requiredPageH));
 
   const doc = new jsPDF({
     orientation: "portrait",
     unit: "mm",
-    format: "a4",
+    format: [pageW, pageH],
   });
 
-  const pageW = doc.internal.pageSize.getWidth(); // 210mm
-  const pageH = doc.internal.pageSize.getHeight(); // 297mm
   const marginX = 8;
   const tableW = pageW - marginX * 2; // 194mm
 
   const [logo, bannerImg] = await Promise.all([
     loadImageAsset(siteConfig.logo.lightSurfaceSrc, 877, 545),
-    loadImageAsset("/images/weekly-bulletin-header.png", 1600, 500),
+    loadImageAsset("/images/weekly-bulletin-header.png", 1376, 520),
   ]);
 
   // White background
@@ -124,7 +171,6 @@ export async function exportWeeklyBulletinPdf(options: {
     const imgH = 44;
     doc.addImage(bannerImg.dataUrl, "PNG", pageW - imgW, 0, imgW, imgH);
   }
-  // Smooth white left cover so logo pops cleanly
   doc.setFillColor(255, 255, 255);
   doc.triangle(0, 0, 82, 0, 56, 46, "F");
   doc.rect(0, 0, 56, 46, "F");
@@ -139,7 +185,6 @@ export async function exportWeeklyBulletinPdf(options: {
   const ribY = 44;
   const ribH = 11.5;
   doc.setFillColor(10, 46, 108);
-  // Subtle parallelogram shape using main rect + angled white trim triangles
   doc.rect(marginX + 2, ribY, tableW - 4, ribH, "F");
   doc.setFillColor(255, 255, 255);
   doc.triangle(marginX + 2, ribY, marginX + 6, ribY, marginX + 2, ribY + ribH, "F");
@@ -154,12 +199,14 @@ export async function exportWeeklyBulletinPdf(options: {
   );
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(13);
+  doc.setFontSize(12.6);
   doc.setTextColor(255, 255, 255);
+  const weekSuffix = weekLabel ? ` – ${weekLabel}` : "";
   const mainTitle =
-    direction === "import"
-      ? `LCL IMPORT – DIRECT SAILING SCHEDULE – ${weekLabel}`
-      : `LCL EXPORT SAILING SCHEDULE – ${weekLabel}`;
+    titleOverride ||
+    (direction === "import"
+      ? `LCL IMPORT – DIRECT SAILING SCHEDULE${weekSuffix}`
+      : `LCL EXPORT SAILING SCHEDULE${weekSuffix}`);
   doc.text(mainTitle, pageW / 2, ribY + 7.8, { align: "center" });
 
   // Secondary Teal Sub-Ribbon (#048E92)
@@ -180,19 +227,20 @@ export async function exportWeeklyBulletinPdf(options: {
   );
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(9.4);
+  doc.setFontSize(9.2);
   doc.setTextColor(255, 255, 255);
   const subTitle =
-    direction === "import"
+    subTitleOverride ||
+    (direction === "import"
       ? "CHINA  •  FAR-EAST  •  EUROPE  •  U.S.A TO CHENNAI"
-      : "CHENNAI TO GLOBAL DESTINATIONS  •  STUFFING: TRIWAY CFS";
+      : "CHENNAI TO GLOBAL DESTINATIONS  •  STUFFING: TRIWAY CFS");
   doc.text(subTitle, pageW / 2, subY + 5.7, { align: "center" });
 
   // Table Geometry
   const colWidths =
     direction === "import"
       ? [31, 24, 57, 27, 27, 28] // total = 194mm
-      : [23, 29, 25, 25, 44, 24, 24]; // total = 194mm
+      : [21, 29, 24, 24, 48, 24, 24]; // total = 194mm
   const colHeaders =
     direction === "import"
       ? ["POL", "POD", "VESSEL & VOYAGE", "CFS CLOSING", "ETD ORIGIN", "ETA CHENNAI"]
@@ -206,7 +254,7 @@ export async function exportWeeklyBulletinPdf(options: {
   doc.rect(marginX, curY, tableW, thH, "F");
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(8.2);
+  doc.setFontSize(8.0);
   doc.setTextColor(255, 255, 255);
 
   let cx = marginX;
@@ -222,18 +270,14 @@ export async function exportWeeklyBulletinPdf(options: {
   }
   curY += thH + 1.5;
 
-  // Render Grouped Sections & Data Rows (auto-sized to fit Portrait A4 cleanly above footer)
-  const sections = groupWeeklyRows(rows, direction);
-  const footerTop = pageH - 42;
+  const footerTop = pageH - footerHeightMm;
   const availH = footerTop - curY;
-  const totalSectionBanners = sections.length;
-  const secBannerH = 6.8;
-  const idealRowH = (availH - totalSectionBanners * (secBannerH + 1.6)) / rows.length;
-  const rowH = Math.max(5.5, Math.min(8.2, idealRowH));
+  const idealRowH = (availH - sectionsOverhead) / rows.length;
+  const rowH = Math.max(5.8, Math.min(8.2, idealRowH));
 
   for (const section of sections) {
     // Slanted Orange Section Banner (#EC721C)
-    const bannerW = 68;
+    const bannerW = 72;
     doc.setFillColor(236, 114, 28);
     doc.rect(marginX, curY, bannerW, secBannerH, "F");
     doc.setFillColor(255, 255, 255);
@@ -248,19 +292,17 @@ export async function exportWeeklyBulletinPdf(options: {
     );
 
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(8.4);
+    doc.setFontSize(8.2);
     doc.setTextColor(255, 255, 255);
-    doc.text(section.title, marginX + 3, curY + 4.7);
+    doc.text(section.title, marginX + 3, curY + 4.6);
     curY += secBannerH + 0.6;
 
-    // Rows
     for (let rIdx = 0; rIdx < section.rows.length; rIdx++) {
       const r = section.rows[rIdx];
       const isAlt = rIdx % 2 === 1;
       doc.setFillColor(isAlt ? 243 : 255, isAlt ? 246 : 255, isAlt ? 250 : 255);
       doc.rect(marginX, curY, tableW, rowH, "F");
 
-      // Subtle border
       doc.setDrawColor(203, 213, 225);
       doc.setLineWidth(0.2);
       doc.rect(marginX, curY, tableW, rowH, "S");
@@ -286,7 +328,7 @@ export async function exportWeeklyBulletinPdf(options: {
             ];
 
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(direction === "import" ? 7.3 : 7.0);
+      doc.setFontSize(direction === "import" ? 7.2 : 6.9);
       doc.setTextColor(15, 23, 42);
 
       let rx = marginX;
@@ -297,17 +339,17 @@ export async function exportWeeklyBulletinPdf(options: {
           doc.setDrawColor(214, 222, 232);
           doc.line(rx, curY, rx, curY + rowH);
         }
-        const textVal = cells[c];
+        const safeText = fitCellText(doc, cells[c], w - 3);
         if (isCentered) {
-          doc.text(textVal, rx + w / 2, curY + rowH * 0.66, { align: "center" });
+          doc.text(safeText, rx + w / 2, curY + rowH * 0.66, { align: "center" });
         } else {
-          doc.text(textVal, rx + 2.2, curY + rowH * 0.66);
+          doc.text(safeText, rx + 2.0, curY + rowH * 0.66);
         }
         rx += w;
       }
       curY += rowH;
     }
-    curY += 1.4;
+    curY += 1.0;
   }
 
   // Bottom "FOR BOOKINGS —" Footer matching Reference Flyer
@@ -327,7 +369,6 @@ export async function exportWeeklyBulletinPdf(options: {
   doc.setLineWidth(0.45);
   doc.line(infoStartX, fy + 4.5, infoStartX + 34, fy + 4.5);
 
-  // Mob pill + Email pill + Web pill
   const rowY = fy + 10.5;
   doc.setFillColor(10, 46, 108);
   doc.circle(infoStartX + 2.5, rowY - 1, 2.5, "F");
@@ -342,7 +383,11 @@ export async function exportWeeklyBulletinPdf(options: {
 
   doc.setFillColor(3, 152, 240);
   doc.circle(infoStartX + 51, rowY - 1, 2.5, "F");
-  doc.text(`Email: ${siteConfig.contact.email}`, infoStartX + 55, rowY);
+  doc.text(
+    `Email: ${direction === "export" ? siteConfig.contact.exportEmail : siteConfig.contact.importEmail}`,
+    infoStartX + 55,
+    rowY
+  );
 
   doc.line(infoStartX + 102, rowY - 4, infoStartX + 102, rowY + 3);
 
@@ -350,7 +395,6 @@ export async function exportWeeklyBulletinPdf(options: {
   doc.circle(infoStartX + 107, rowY - 1, 2.5, "F");
   doc.text("Web: www.nue-global.in", infoStartX + 111, rowY);
 
-  // Horizontal tagline strip
   const tagY = pageH - 14.5;
   doc.setDrawColor(148, 163, 184);
   doc.setLineWidth(0.25);
@@ -372,6 +416,6 @@ export async function exportWeeklyBulletinPdf(options: {
   doc.setFillColor(4, 166, 168);
   doc.rect(pageW * 0.55, barY, pageW * 0.45, 6.5, "F");
 
-  const safeWeek = weekLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  doc.save(`nue-global-${safeWeek}-${direction}-schedule.pdf`);
+  const safeWeek = (weekLabel || "sailing").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  doc.save(fileName || `nue-global-${safeWeek}-${direction}-schedule.pdf`);
 }
