@@ -120,27 +120,53 @@ export default function HomePage() {
           <div className="absolute inset-0 bg-gradient-to-r from-[#071327] via-[#071327]/88 to-[#071327]/72" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#071327] via-transparent to-[#071327]/60" />
 
-          {/* Subtle animated trade route overlay */}
+          {/* Luxury illuminated maritime trade route overlay with animated beacon tracers */}
           <svg
             viewBox="0 0 1440 720"
-            className="pointer-events-none absolute inset-0 h-full w-full opacity-35"
+            className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
             preserveAspectRatio="none"
           >
+            <defs>
+              <linearGradient id="heroGoldArc" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#0398F0" stopOpacity="0.2" />
+                <stop offset="50%" stopColor="#E5C57B" stopOpacity="0.85" />
+                <stop offset="100%" stopColor="#0398F0" stopOpacity="0.2" />
+              </linearGradient>
+              <radialGradient id="beaconGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#FFF7D6" stopOpacity="1" />
+                <stop offset="45%" stopColor="#E5C57B" stopOpacity="0.7" />
+                <stop offset="100%" stopColor="#E5C57B" stopOpacity="0" />
+              </radialGradient>
+            </defs>
             <path
+              id="heroArcPrimary"
               d="M -40 520 Q 380 280 860 360 T 1500 180"
               fill="none"
-              stroke="#008CE6"
-              strokeWidth="1.6"
+              stroke="url(#heroGoldArc)"
+              strokeWidth="1.8"
               className="animate-route-dash"
             />
             <path
+              id="heroArcSecondary"
               d="M 120 640 Q 560 440 1020 460 T 1480 310"
               fill="none"
-              stroke="#F5A800"
-              strokeWidth="1.2"
-              strokeOpacity="0.7"
+              stroke="#C89A3B"
+              strokeWidth="1.25"
+              strokeOpacity="0.55"
               className="animate-route-dash"
             />
+            <circle r="11" fill="url(#beaconGlow)">
+              <animateMotion dur="9s" repeatCount="indefinite" path="M -40 520 Q 380 280 860 360 T 1500 180" />
+            </circle>
+            <circle r="3.2" fill="#FFF7D6">
+              <animateMotion dur="9s" repeatCount="indefinite" path="M -40 520 Q 380 280 860 360 T 1500 180" />
+            </circle>
+            <circle r="9" fill="url(#beaconGlow)">
+              <animateMotion dur="12s" begin="3s" repeatCount="indefinite" path="M 120 640 Q 560 440 1020 460 T 1480 310" />
+            </circle>
+            <circle r="2.8" fill="#7CC8FF">
+              <animateMotion dur="12s" begin="3s" repeatCount="indefinite" path="M 120 640 Q 560 440 1020 460 T 1480 310" />
+            </circle>
           </svg>
         </div>
 
