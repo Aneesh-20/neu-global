@@ -1,30 +1,38 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
-  Anchor,
   ArrowDownLeft,
   ArrowRight,
   ArrowUpRight,
-  Calendar,
-  CalendarDays,
   FileDown,
+  Globe,
   Loader2,
+  Mail,
+  Phone,
   Search,
   Ship,
 } from "lucide-react";
-import { exportSailingSchedulePdf } from "@/lib/export-schedule-pdf";
+import { siteConfig } from "@/config/site";
+import { exportWeeklyBulletinPdf, groupWeeklyRows } from "@/lib/export-weekly-pdf";
 import type { WeeklyScheduleRecord } from "@/lib/weekly-schedule-store";
+
+function formatDdmmyyyy(raw: string): string {
+  const clean = raw.trim();
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(clean);
+  if (iso) {
+    return `${iso[3]}-${iso[2]}-${iso[1]}`;
+  }
+  return clean || "—";
+}
 
 export function WeeklyScheduleBoard() {
   const [schedules, setSchedules] = useState<WeeklyScheduleRecord[]>([]);
   const [weekLabel, setWeekLabel] = useState("WEEK 50");
   const [loaded, setLoaded] = useState(false);
-  const [directionTab, setDirectionTab] = useState<"export" | "import">("export");
-  const [selectedRegion, setSelectedRegion] = useState("ALL");
-  const [selectedPol, setSelectedPol] = useState("ALL");
-  const [selectedPod, setSelectedPod] = useState("ALL");
+  const [directionTab, setDirectionTab] = useState<"import" | "export">("import");
   const [vesselQuery, setVesselQuery] = useState("");
   const [exportingPdf, setExportingPdf] = useState(false);
 
@@ -50,66 +58,35 @@ export function WeeklyScheduleBoard() {
     };
   }, []);
 
-  const exportRows = useMemo(
-    () => schedules.filter((s) => s.direction === "export"),
-    [schedules]
-  );
-
   const importRows = useMemo(
     () => schedules.filter((s) => s.direction === "import"),
     [schedules]
   );
 
-  const exportPodCount = useMemo(
-    () => new Set(exportRows.map((s) => s.pod)).size,
-    [exportRows]
+  const exportRows = useMemo(
+    () => schedules.filter((s) => s.direction === "export"),
+    [schedules]
   );
 
-  const importRegionOptions = useMemo(
-    () =>
-      Array.from(
-        new Set(importRows.map((s) => s.regionGroup).filter((r): r is string => Boolean(r)))
-      ),
-    [importRows]
-  );
+  const activeRows = directionTab === "import" ? importRows : exportRows;
 
-  const activeRows = directionTab === "export" ? exportRows : importRows;
-
-  const polOptions = useMemo(
-    () => Array.from(new Set(activeRows.map((s) => s.pol))),
-    [activeRows]
-  );
-
-  const podOptions = useMemo(
-    () => Array.from(new Set(activeRows.map((s) => s.pod))),
-    [activeRows]
-  );
-
-  const filtered = useMemo(() => {
+  const filteredRows = useMemo(() => {
     const q = vesselQuery.trim().toLowerCase();
-    return activeRows.filter((row) => {
-      if (
-        directionTab === "import" &&
-        selectedRegion !== "ALL" &&
-        row.regionGroup !== selectedRegion
-      ) {
-        return false;
-      }
-      if (selectedPol !== "ALL" && row.pol !== selectedPol) return false;
-      if (selectedPod !== "ALL" && row.pod !== selectedPod) return false;
-      if (
-        q &&
-        !row.vesselVoyage.toLowerCase().includes(q) &&
-        !row.pol.toLowerCase().includes(q) &&
-        !row.pod.toLowerCase().includes(q) &&
-        !(row.regionGroup || "").toLowerCase().includes(q) &&
-        !(row.stuffingAt || "").toLowerCase().includes(q)
-      ) {
-        return false;
-      }
-      return true;
-    });
-  }, [activeRows, directionTab, selectedRegion, selectedPol, selectedPod, vesselQuery]);
+    if (!q) return activeRows;
+    return activeRows.filter(
+      (row) =>
+        row.pol.toLowerCase().includes(q) ||
+        row.pod.toLowerCase().includes(q) ||
+        row.vesselVoyage.toLowerCase().includes(q) ||
+        (row.regionGroup || "").toLowerCase().includes(q) ||
+        (row.stuffingAt || "").toLowerCase().includes(q)
+    );
+  }, [activeRows, vesselQuery]);
+
+  const sections = useMemo(
+    () => groupWeeklyRows(filteredRows, directionTab),
+    [filteredRows, directionTab]
+  );
 
   if (!loaded) {
     return (
@@ -127,112 +104,22 @@ export function WeeklyScheduleBoard() {
     );
   }
 
-  const showStuffingCol = directionTab === "export" || filtered.some((r) => Boolean(r.stuffingAt));
+  const colCount = directionTab === "import" ? 7 : 8;
 
   return (
     <div className="space-y-6">
-      {/* Week Header Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#042D6E]/15 bg-white px-5 py-4 shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#042D6E] text-[#F5A800]">
-            <CalendarDays className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="rounded-md bg-[#F5A800]/20 px-2 py-0.5 font-mono text-xs font-bold text-[#9A5B00]">
-                {weekLabel}
-              </span>
-              <h2 className="font-display text-base font-bold text-[#042D6E] sm:text-lg">
-                NUE-GLOBAL LOGISTICS · Weekly LCL Sailing Bulletin
-              </h2>
-            </div>
-            <p className="text-xs text-slate-600">
-              {exportRows.length} Export sailings (ex-Chennai · TRIWAY CFS) &{" "}
-              {importRows.length} Direct Import sailings into Chennai
-            </p>
-          </div>
-        </div>
-        <Link
-          href="/schedule"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-[#042D6E] transition hover:border-[#0398F0] hover:bg-[#F7FAFF]"
-        >
-          <Ship className="h-3.5 w-3.5 text-[#0398F0]" aria-hidden="true" />
-          View Full Monthly Schedule
-        </Link>
-      </div>
-
-      {/* Separate LCL Export / LCL Import Switcher Cards */}
+      {/* Top Separate Selector: Import Schedule vs Export Schedule */}
       <div className="grid gap-3 sm:grid-cols-2">
         <button
           type="button"
           onClick={() => {
-            setDirectionTab("export");
-            setSelectedRegion("ALL");
-            setSelectedPol("ALL");
-            setSelectedPod("ALL");
-            setVesselQuery("");
-          }}
-          className={`group flex items-center justify-between rounded-2xl border p-4 text-left transition sm:p-5 ${
-            directionTab === "export"
-              ? "border-[#04A6A8] bg-[#042D6E] text-white shadow-md shadow-[#042D6E]/15"
-              : "border-slate-200 bg-white text-[#042D6E] hover:border-[#04A6A8]/60 hover:bg-[#F7FAFF]"
-          }`}
-        >
-          <div className="flex items-center gap-3.5">
-            <div
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition ${
-                directionTab === "export"
-                  ? "bg-[#04A6A8] text-white"
-                  : "bg-[#04A6A8]/15 text-[#037577]"
-              }`}
-            >
-              <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-display text-base font-bold sm:text-lg">
-                  LCL-Export ({weekLabel})
-                </span>
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                    directionTab === "export"
-                      ? "bg-white/15 text-teal-100"
-                      : "bg-[#04A6A8]/15 text-[#037577]"
-                  }`}
-                >
-                  {exportRows.length} Sailings
-                </span>
-              </div>
-              <p
-                className={`mt-0.5 text-xs ${
-                  directionTab === "export" ? "text-teal-200" : "text-slate-500"
-                }`}
-              >
-                Ex-Chennai outbound · {exportPodCount} Destinations · Stuffing: TRIWAY CFS
-              </p>
-            </div>
-          </div>
-          <ArrowRight
-            className={`h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 ${
-              directionTab === "export" ? "text-[#04A6A8]" : "text-slate-400"
-            }`}
-            aria-hidden="true"
-          />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
             setDirectionTab("import");
-            setSelectedRegion("ALL");
-            setSelectedPol("ALL");
-            setSelectedPod("ALL");
             setVesselQuery("");
           }}
           className={`group flex items-center justify-between rounded-2xl border p-4 text-left transition sm:p-5 ${
             directionTab === "import"
-              ? "border-[#0398F0] bg-[#042D6E] text-white shadow-md shadow-[#042D6E]/15"
-              : "border-slate-200 bg-white text-[#042D6E] hover:border-[#0398F0]/50 hover:bg-[#F7FAFF]"
+              ? "border-[#0398F0] bg-[#0A2E6C] text-white shadow-md shadow-[#0A2E6C]/20"
+              : "border-slate-200 bg-white text-[#0A2E6C] hover:border-[#0398F0]/50 hover:bg-[#F7FAFF]"
           }`}
         >
           <div className="flex items-center gap-3.5">
@@ -248,7 +135,7 @@ export function WeeklyScheduleBoard() {
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-display text-base font-bold sm:text-lg">
-                  LCL-Import Direct ({weekLabel})
+                  LCL Import Schedule – {weekLabel}
                 </span>
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
@@ -265,7 +152,7 @@ export function WeeklyScheduleBoard() {
                   directionTab === "import" ? "text-sky-200" : "text-slate-500"
                 }`}
               >
-                China, Far-East, Europe & U.S.A Direct into Chennai
+                China · Far-East · Europe · U.S.A Direct to Chennai
               </p>
             </div>
           </div>
@@ -276,305 +163,407 @@ export function WeeklyScheduleBoard() {
             aria-hidden="true"
           />
         </button>
-      </div>
 
-      {/* Filters */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        <div className="grid gap-3 md:grid-cols-12 md:items-end">
-          {directionTab === "import" ? (
-            <div className="md:col-span-5">
-              <label htmlFor="wk-pol" className="mb-1 block text-xs font-semibold text-slate-700">
-                Origin Port (POL → CHENNAI)
-              </label>
-              <select
-                id="wk-pol"
-                value={selectedPol}
-                onChange={(e) => setSelectedPol(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-2.5 text-sm font-medium text-[#0B1D3A] focus:border-[#008CE6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#008CE6]/25"
-              >
-                <option value="ALL">All Import Origin Ports ({polOptions.length})</option>
-                {polOptions.map((pol) => (
-                  <option key={pol} value={pol}>
-                    {pol}
-                  </option>
-                ))}
-              </select>
-            </div>
-          ) : (
-            <div className="md:col-span-5">
-              <label htmlFor="wk-pod" className="mb-1 block text-xs font-semibold text-slate-700">
-                Destination Port (CHENNAI → POD)
-              </label>
-              <select
-                id="wk-pod"
-                value={selectedPod}
-                onChange={(e) => setSelectedPod(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-2.5 text-sm font-medium text-[#0B1D3A] focus:border-[#04A6A8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#04A6A8]/25"
-              >
-                <option value="ALL">All Export Destinations ({podOptions.length})</option>
-                {podOptions.map((pod) => (
-                  <option key={pod} value={pod}>
-                    {pod}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          <div className="md:col-span-7">
-            <label htmlFor="wk-search" className="mb-1 block text-xs font-semibold text-slate-700">
-              Search Vessel / Voyage / Port
-            </label>
-            <div className="relative">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-                aria-hidden="true"
-              />
-              <input
-                id="wk-search"
-                type="text"
-                value={vesselQuery}
-                onChange={(e) => setVesselQuery(e.target.value)}
-                placeholder={
-                  directionTab === "export"
-                    ? "e.g. MAERSK SALALAH, TS SINGAPORE, ROTTERDAM, TRIWAY CFS..."
-                    : "e.g. KMTC MUMBAI, OOCL CHARLESTON, SHANGHAI, HAMBURG..."
-                }
-                className="w-full rounded-lg border border-slate-300 bg-slate-50/70 py-2.5 pl-9 pr-3 text-sm text-[#0B1D3A] focus:border-[#008CE6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#008CE6]/25"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Trade Region Chips (Import) / Destination Chips (Export) */}
-        <div className="mt-3.5 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3">
-          {directionTab === "import" ? (
-            <>
-              <button
-                type="button"
-                onClick={() => setSelectedRegion("ALL")}
-                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
-                  selectedRegion === "ALL"
-                    ? "bg-[#042D6E] text-white"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                }`}
-              >
-                All Trade Regions ({importRows.length})
-              </button>
-              {importRegionOptions.map((region) => (
-                <button
-                  key={region}
-                  type="button"
-                  onClick={() => setSelectedRegion(region)}
-                  className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
-                    selectedRegion === region
-                      ? "bg-[#0398F0] text-white"
-                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                  }`}
-                >
-                  {region}
-                </button>
-              ))}
-            </>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => setSelectedPod("ALL")}
-                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
-                  selectedPod === "ALL"
-                    ? "bg-[#042D6E] text-white"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                }`}
-              >
-                All Export Destinations
-              </button>
-              {podOptions.map((pod) => (
-                <button
-                  key={pod}
-                  type="button"
-                  onClick={() => setSelectedPod(pod)}
-                  className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
-                    selectedPod === pod
-                      ? "bg-[#04A6A8] text-white"
-                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                  }`}
-                >
-                  {pod}
-                </button>
-              ))}
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Weekly Sailing Table */}
-      <div className="overflow-hidden rounded-2xl border border-[#042D6E]/15 bg-white shadow-md shadow-[#042D6E]/5">
-        <div className="relative flex flex-wrap items-center justify-between gap-2 bg-[#042D6E] px-5 py-4 text-xs text-white">
-          <div className="flex flex-wrap items-center gap-2 font-semibold">
-            <Ship className="h-4 w-4 text-[#0398F0]" aria-hidden="true" />
-            <span
-              className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                directionTab === "export" ? "bg-[#04A6A8] text-white" : "bg-[#0398F0] text-white"
+        <button
+          type="button"
+          onClick={() => {
+            setDirectionTab("export");
+            setVesselQuery("");
+          }}
+          className={`group flex items-center justify-between rounded-2xl border p-4 text-left transition sm:p-5 ${
+            directionTab === "export"
+              ? "border-[#048E92] bg-[#0A2E6C] text-white shadow-md shadow-[#0A2E6C]/20"
+              : "border-slate-200 bg-white text-[#0A2E6C] hover:border-[#048E92]/60 hover:bg-[#F7FAFF]"
+          }`}
+        >
+          <div className="flex items-center gap-3.5">
+            <div
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition ${
+                directionTab === "export"
+                  ? "bg-[#048E92] text-white"
+                  : "bg-[#048E92]/15 text-[#037577]"
               }`}
             >
-              {weekLabel} · {directionTab === "export" ? "LCL Export" : "LCL Import Direct"}
-            </span>
-            <span>
-              Showing {filtered.length} of {activeRows.length} sailing
-              {activeRows.length === 1 ? "" : "s"}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {filtered.length > 0 ? (
-              <button
-                type="button"
-                disabled={exportingPdf}
-                onClick={async () => {
-                  setExportingPdf(true);
-                  try {
-                    const safeWeek = weekLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-                    await exportSailingSchedulePdf(filtered, {
-                      pol: directionTab === "export" ? "CHENNAI" : selectedPol,
-                      pod: directionTab === "import" ? "CHENNAI" : selectedPod,
-                      titlePrefix: `${weekLabel} · ${
-                        directionTab === "export"
-                          ? "LCL-EXPORT SAILING SCHEDULE"
-                          : "LCL-IMPORT DIRECT SCHEDULE"
-                      }`,
-                      filePrefix: `nue-global-${safeWeek}-${directionTab}`,
-                    });
-                  } finally {
-                    setExportingPdf(false);
-                  }
-                }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0398F0] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#0282CF] disabled:opacity-60"
+              <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-display text-base font-bold sm:text-lg">
+                  LCL Export Schedule – {weekLabel}
+                </span>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                    directionTab === "export"
+                      ? "bg-white/15 text-teal-100"
+                      : "bg-[#048E92]/15 text-[#037577]"
+                  }`}
+                >
+                  {exportRows.length} Sailings
+                </span>
+              </div>
+              <p
+                className={`mt-0.5 text-xs ${
+                  directionTab === "export" ? "text-teal-200" : "text-slate-500"
+                }`}
               >
-                {exportingPdf ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-                Export PDF
-              </button>
-            ) : null}
+                Chennai to Global Destinations · Stuffing: TRIWAY CFS
+              </p>
+            </div>
           </div>
-          <div
+          <ArrowRight
+            className={`h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 ${
+              directionTab === "export" ? "text-[#04A6A8]" : "text-slate-400"
+            }`}
             aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-[#FBA403] via-[#0398F0] to-[#84BF1F]"
+          />
+        </button>
+      </div>
+
+      {/* Toolbar: Search + Download Flyer PDF */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex-1 max-w-md">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            aria-hidden="true"
+          />
+          <input
+            type="text"
+            value={vesselQuery}
+            onChange={(e) => setVesselQuery(e.target.value)}
+            placeholder={
+              directionTab === "import"
+                ? "Filter Week 50 Imports by port, region, or vessel..."
+                : "Filter Week 50 Exports by destination or vessel..."
+            }
+            className="w-full rounded-lg border border-slate-300 bg-slate-50/70 py-2 pl-9 pr-3 text-sm text-[#0B1D3A] focus:border-[#008CE6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#008CE6]/25"
           />
         </div>
 
-        {filtered.length === 0 ? (
-          <div className="p-10 text-center text-sm text-slate-600">
-            No {weekLabel} {directionTab} sailings match the selected filter.{" "}
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedRegion("ALL");
-                setSelectedPol("ALL");
-                setSelectedPod("ALL");
-                setVesselQuery("");
-              }}
-              className="font-semibold text-[#0398F0] hover:underline"
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href="/schedule"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-[#042D6E] transition hover:border-[#0398F0] hover:bg-[#F7FAFF]"
+          >
+            <Ship className="h-3.5 w-3.5 text-[#0398F0]" aria-hidden="true" />
+            Full Schedule Board
+          </Link>
+          <button
+            type="button"
+            disabled={exportingPdf || filteredRows.length === 0}
+            onClick={async () => {
+              setExportingPdf(true);
+              try {
+                await exportWeeklyBulletinPdf({
+                  direction: directionTab,
+                  weekLabel,
+                  rows: filteredRows,
+                });
+              } finally {
+                setExportingPdf(false);
+              }
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2E6C] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0398F0] disabled:opacity-60"
+          >
+            {exportingPdf ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            Export PDF
+          </button>
+        </div>
+      </div>
+
+      {/* Complete Bulletin Flyer Sheet matching Reference Poster Design */}
+      <div className="mx-auto max-w-5xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-[#0A2E6C]/10">
+        {/* 1. Flyer Hero Banner: Left Logo + Right Sunlit Container Vessel Terminal */}
+        <div className="relative h-36 overflow-hidden bg-white sm:h-48">
+          <Image
+            src="/images/weekly-bulletin-header.png"
+            alt="Container vessel docked beside ship-to-shore terminal gantry cranes"
+            fill
+            sizes="(max-width: 1024px) 100vw, 1024px"
+            className="object-cover object-right"
+          />
+          {/* Smooth curved white fade from left behind the brand logo */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-white via-white/90 via-35% to-transparent sm:via-30%"
+          />
+          <div className="relative flex h-full items-center px-5 sm:px-9">
+            <Image
+              src={siteConfig.logo.lightSurfaceSrc}
+              alt={siteConfig.logo.alt}
+              width={877}
+              height={545}
+              priority
+              className="h-auto w-[145px] sm:w-[195px] object-contain drop-shadow-sm"
+            />
+          </div>
+        </div>
+
+        {/* 2. Slanted Navy Main Banner + Teal Corridor Sub-Banner */}
+        <div className="space-y-1.5 bg-white px-3 pt-1 pb-4 sm:px-6">
+          <div className="mx-auto flex justify-center">
+            <div
+              className="w-full max-w-4xl bg-[#0A2E6C] px-6 py-2.5 text-center text-white shadow-sm"
+              style={{ clipPath: "polygon(2% 0%, 100% 0%, 98% 100%, 0% 100%)" }}
             >
-              Reset filters
-            </button>
+              <h2 className="font-display text-sm font-extrabold uppercase tracking-wide sm:text-xl">
+                {directionTab === "import"
+                  ? `LCL IMPORT – DIRECT SAILING SCHEDULE – ${weekLabel}`
+                  : `LCL EXPORT SAILING SCHEDULE – ${weekLabel}`}
+              </h2>
+            </div>
           </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-[#F2F6FC] text-xs uppercase tracking-wider text-[#042D6E]">
-                <tr>
-                  <th className="px-4 py-3.5 font-semibold">POL</th>
-                  <th className="px-4 py-3.5 font-semibold">POD</th>
-                  {directionTab === "import" ? (
-                    <th className="px-4 py-3.5 font-semibold">Trade Corridor</th>
-                  ) : null}
-                  <th className="px-4 py-3.5 font-semibold">Vessel & Voyage</th>
-                  <th className="px-4 py-3.5 font-semibold">CFS (Closing)</th>
-                  {showStuffingCol ? (
-                    <th className="px-4 py-3.5 font-semibold">Stuffing On</th>
-                  ) : null}
-                  <th className="px-4 py-3.5 font-semibold">
-                    {directionTab === "export" ? "ETD Chennai" : "ETD Origin"}
-                  </th>
-                  <th className="px-4 py-3.5 font-semibold">
-                    {directionTab === "export" ? "ETA POD" : "ETA Chennai"}
-                  </th>
-                  <th className="px-4 py-3.5 font-semibold text-right">Booking</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filtered.map((row) => (
-                  <tr key={row.id} className="hover:bg-[#F7FAFF] transition-colors">
-                    <td className="whitespace-nowrap px-4 py-3.5 font-semibold text-[#042D6E]">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Anchor className="h-3.5 w-3.5 text-[#0398F0]" aria-hidden="true" />
-                        {row.pol}
-                      </span>
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 font-semibold text-[#042D6E]">
-                      {row.pod}
-                    </td>
+
+          <div className="mx-auto flex justify-center">
+            <div
+              className="w-11/12 max-w-3xl bg-[#048E92] px-5 py-1.5 text-center text-white"
+              style={{ clipPath: "polygon(2.5% 0%, 100% 0%, 97.5% 100%, 0% 100%)" }}
+            >
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] sm:text-sm">
+                {directionTab === "import"
+                  ? "CHINA  •  FAR-EAST  •  EUROPE  •  U.S.A TO CHENNAI"
+                  : "CHENNAI TO GLOBAL DESTINATIONS  •  STUFFING: TRIWAY CFS"}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* 3. Full Schedule Table with Slanted Orange Section Headers */}
+        <div className="px-3 pb-6 sm:px-6">
+          {filteredRows.length === 0 ? (
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-8 text-center text-sm text-slate-600">
+              No {weekLabel} {directionTab} sailings match &ldquo;{vesselQuery}&rdquo;.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-xs sm:text-[13px]">
+                <thead>
+                  <tr className="bg-[#0A2E6C] text-white uppercase tracking-wide">
+                    <th className="border-r border-[#295094] px-3 py-2.5 font-bold">POL</th>
+                    <th className="border-r border-[#295094] px-3 py-2.5 text-center font-bold">
+                      POD
+                    </th>
                     {directionTab === "import" ? (
-                      <td className="whitespace-nowrap px-4 py-3.5">
-                        {row.regionGroup ? (
-                          <span className="rounded bg-[#042D6E]/8 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#042D6E]">
-                            {row.regionGroup}
-                          </span>
-                        ) : (
-                          <span className="text-slate-400">—</span>
-                        )}
-                      </td>
-                    ) : null}
-                    <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-semibold text-[#042D6E]">
-                      {row.vesselVoyage}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-[#9A5B00]">
-                      <span className="inline-flex items-center gap-1 rounded-md bg-[#FBA403]/15 px-2.5 py-0.5 font-semibold ring-1 ring-[#FBA403]/40">
-                        <Calendar className="h-3 w-3 text-[#D48400]" aria-hidden="true" />
-                        {row.cfsClosing}
-                      </span>
-                    </td>
-                    {showStuffingCol ? (
-                      <td className="whitespace-nowrap px-4 py-3.5 text-xs font-medium text-slate-700">
-                        {row.stuffingAt ? (
-                          <span className="inline-flex items-center rounded-md bg-[#04A6A8]/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#037577] ring-1 ring-[#04A6A8]/30">
-                            {row.stuffingAt}
-                          </span>
-                        ) : (
-                          <span className="text-slate-400">—</span>
-                        )}
-                      </td>
-                    ) : null}
-                    <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-semibold text-[#0277C2]">
-                      {row.etd}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-semibold text-[#037577]">
-                      {row.eta}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 text-right">
-                      <Link
-                        href={`/request-quote?origin=${encodeURIComponent(
-                          row.pol
-                        )}&destination=${encodeURIComponent(
-                          row.pod
-                        )}&mode=${encodeURIComponent("Ocean Freight")}`}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#0398F0]/35 bg-[#0398F0]/10 px-3 py-1.5 text-xs font-semibold text-[#042D6E] transition hover:bg-[#0398F0] hover:text-white"
-                      >
-                        Quote
-                        <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                      </Link>
-                    </td>
+                      <>
+                        <th className="border-r border-[#295094] px-3 py-2.5 font-bold">
+                          VESSEL & VOYAGE
+                        </th>
+                        <th className="border-r border-[#295094] px-3 py-2.5 text-center font-bold">
+                          CFS CLOSING
+                        </th>
+                        <th className="border-r border-[#295094] px-3 py-2.5 text-center font-bold">
+                          ETD ORIGIN
+                        </th>
+                        <th className="border-r border-[#295094] px-3 py-2.5 text-center font-bold">
+                          ETA CHENNAI
+                        </th>
+                      </>
+                    ) : (
+                      <>
+                        <th className="border-r border-[#295094] px-3 py-2.5 text-center font-bold">
+                          CFS (CLOSING)
+                        </th>
+                        <th className="border-r border-[#295094] px-3 py-2.5 text-center font-bold">
+                          STUFFING ON
+                        </th>
+                        <th className="border-r border-[#295094] px-3 py-2.5 font-bold">
+                          VESSEL / VOYAGE
+                        </th>
+                        <th className="border-r border-[#295094] px-3 py-2.5 text-center font-bold">
+                          ETD CHENNAI
+                        </th>
+                        <th className="border-r border-[#295094] px-3 py-2.5 text-center font-bold">
+                          ETA POD
+                        </th>
+                      </>
+                    )}
+                    <th className="px-2.5 py-2.5 text-right font-bold">QUOTE</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {sections.map((section) => (
+                    <FragmentGroup
+                      key={section.title}
+                      title={section.title}
+                      colCount={colCount}
+                      rows={section.rows}
+                      direction={directionTab}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        {/* 4. Bottom "FOR BOOKINGS —" Bulletin Footer matching Reference Flyer */}
+        <div className="border-t border-slate-200 bg-white px-5 pt-5 pb-4 sm:px-8">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="shrink-0">
+              <Image
+                src={siteConfig.logo.lightSurfaceSrc}
+                alt={siteConfig.companyName}
+                width={877}
+                height={545}
+                className="h-auto w-[96px] sm:w-[110px] object-contain"
+              />
+            </div>
+
+            <div className="flex-1 space-y-2.5">
+              <p className="inline-block border-b-2 border-[#0A2E6C] pb-0.5 font-display text-sm font-extrabold uppercase tracking-wider text-[#0A2E6C]">
+                FOR BOOKINGS —
+              </p>
+
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-[#0B1D3A] sm:text-sm">
+                <a
+                  href={siteConfig.contact.phoneHref}
+                  className="inline-flex items-center gap-2 hover:text-[#0398F0] transition-colors"
+                >
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0A2E6C] text-white">
+                    <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                  <span>Mob: {siteConfig.contact.phone}</span>
+                </a>
+
+                <span className="hidden h-5 w-px bg-slate-300 sm:inline-block" aria-hidden="true" />
+
+                <a
+                  href={
+                    directionTab === "export"
+                      ? siteConfig.contact.exportEmailHref
+                      : siteConfig.contact.importEmailHref
+                  }
+                  className="inline-flex items-center gap-2 hover:text-[#0398F0] transition-colors"
+                >
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0398F0] text-white">
+                    <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                  <span>
+                    Email:{" "}
+                    {directionTab === "export"
+                      ? `${siteConfig.contact.exportEmail} / ${siteConfig.contact.email}`
+                      : `${siteConfig.contact.importEmail} / ${siteConfig.contact.email}`}
+                  </span>
+                </a>
+
+                <span className="hidden h-5 w-px bg-slate-300 sm:inline-block" aria-hidden="true" />
+
+                <span className="inline-flex items-center gap-2">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#84BF1F] text-white">
+                    <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                  <span>Web: www.nue-global.in</span>
+                </span>
+              </div>
+            </div>
           </div>
-        )}
+
+          <div className="mt-4 flex items-center justify-center gap-4 text-center">
+            <span className="h-px w-16 bg-slate-300 sm:w-28" aria-hidden="true" />
+            <span className="text-xs font-bold italic tracking-wide text-[#0A2E6C]">
+              Global Freight & Logistics Solutions
+            </span>
+            <span className="h-px w-16 bg-slate-300 sm:w-28" aria-hidden="true" />
+          </div>
+        </div>
+
+        {/* Bottom Brand Curve Accent Strip */}
+        <div
+          aria-hidden="true"
+          className="h-2.5 w-full bg-[linear-gradient(90deg,#FBA403_0%,#FBA403_32%,#0A2E6C_32%,#0A2E6C_68%,#048E92_68%,#048E92_100%)]"
+        />
       </div>
     </div>
+  );
+}
+
+function FragmentGroup({
+  title,
+  colCount,
+  rows,
+  direction,
+}: {
+  title: string;
+  colCount: number;
+  rows: WeeklyScheduleRecord[];
+  direction: "import" | "export";
+}) {
+  return (
+    <>
+      <tr>
+        <td colSpan={colCount} className="pt-2.5 pb-1">
+          <div
+            className="inline-block bg-[#EC721C] py-1 pl-3 pr-8 text-[11px] font-extrabold uppercase tracking-wider text-white sm:text-xs"
+            style={{ clipPath: "polygon(0% 0%, 100% 0%, 92% 100%, 0% 100%)" }}
+          >
+            {title}
+          </div>
+        </td>
+      </tr>
+      {rows.map((row, idx) => (
+        <tr
+          key={row.id}
+          className={`border-b border-slate-300 ${
+            idx % 2 === 1 ? "bg-[#F3F6FA]" : "bg-white"
+          } hover:bg-[#EBF4FF] transition-colors`}
+        >
+          <td className="whitespace-nowrap border-x border-slate-300 px-3 py-2 font-bold text-[#0B1D3A]">
+            {row.pol}
+          </td>
+          <td className="whitespace-nowrap border-r border-slate-300 px-3 py-2 text-center font-bold text-[#0B1D3A]">
+            {row.pod}
+          </td>
+          {direction === "import" ? (
+            <>
+              <td className="whitespace-nowrap border-r border-slate-300 px-3 py-2 font-semibold text-[#0A2E6C]">
+                {row.vesselVoyage}
+              </td>
+              <td className="whitespace-nowrap border-r border-slate-300 px-3 py-2 text-center font-mono font-bold text-[#0B1D3A]">
+                {formatDdmmyyyy(row.cfsClosing)}
+              </td>
+              <td className="whitespace-nowrap border-r border-slate-300 px-3 py-2 text-center font-mono font-bold text-[#0B1D3A]">
+                {formatDdmmyyyy(row.etd)}
+              </td>
+              <td className="whitespace-nowrap border-r border-slate-300 px-3 py-2 text-center font-mono font-bold text-[#0B1D3A]">
+                {formatDdmmyyyy(row.eta)}
+              </td>
+            </>
+          ) : (
+            <>
+              <td className="whitespace-nowrap border-r border-slate-300 px-3 py-2 text-center font-mono font-bold text-[#0B1D3A]">
+                {formatDdmmyyyy(row.cfsClosing)}
+              </td>
+              <td className="whitespace-nowrap border-r border-slate-300 px-3 py-2 text-center font-bold text-[#037577]">
+                {row.stuffingAt || "TRIWAY CFS"}
+              </td>
+              <td className="whitespace-nowrap border-r border-slate-300 px-3 py-2 font-semibold text-[#0A2E6C]">
+                {row.vesselVoyage}
+              </td>
+              <td className="whitespace-nowrap border-r border-slate-300 px-3 py-2 text-center font-mono font-bold text-[#0B1D3A]">
+                {formatDdmmyyyy(row.etd)}
+              </td>
+              <td className="whitespace-nowrap border-r border-slate-300 px-3 py-2 text-center font-mono font-bold text-[#0B1D3A]">
+                {formatDdmmyyyy(row.eta)}
+              </td>
+            </>
+          )}
+          <td className="whitespace-nowrap border-r border-slate-300 px-2.5 py-1.5 text-right">
+            <Link
+              href={`/request-quote?origin=${encodeURIComponent(
+                row.pol
+              )}&destination=${encodeURIComponent(
+                row.pod
+              )}&mode=${encodeURIComponent("Ocean Freight")}`}
+              className="inline-flex items-center gap-1 rounded bg-[#0398F0]/10 px-2 py-1 text-[11px] font-semibold text-[#0A2E6C] transition hover:bg-[#0398F0] hover:text-white"
+            >
+              Quote
+            </Link>
+          </td>
+        </tr>
+      ))}
+    </>
   );
 }
