@@ -119,9 +119,8 @@ export function groupWeeklyRows(
 }
 
 /**
- * Generates a single-page Luxury Midnight-Sapphire & Champagne-Gold bulletin PDF.
- * Dynamically hugs exact content height so neither Export (14 rows) nor Import (20 rows)
- * leaves blank empty gaps above the booking footer, while always remaining Page 1 of 1.
+ * Generates a single-page Portrait flyer PDF matching the official
+ * nue-Global Logistics schedule bulletin layout (never splits across multiple pages).
  */
 export async function exportWeeklyBulletinPdf(options: {
   direction: "import" | "export";
@@ -135,17 +134,18 @@ export async function exportWeeklyBulletinPdf(options: {
   if (!rows || rows.length === 0) return;
 
   const sections = groupWeeklyRows(rows, direction);
-  const topFixedMm = 78;
-  const footerHeightMm = 38;
-  const secBannerH = 6.8;
+  const topFixedMm = 79.5; // header banner + navy/teal ribbons + table column header
+  const footerHeightMm = 42;
+  const secBannerH = 6.6;
   const secGapMm = 1.6;
-  const rowH = rows.length <= 18 ? 7.6 : rows.length <= 26 ? 6.8 : 6.1;
+  const sectionsOverhead = sections.length * (secBannerH + secGapMm);
 
-  // Tightly fit the single page around actual sections + rows so Export never has empty white voids
-  const tableContentH =
-    sections.length * (secBannerH + secGapMm) + rows.length * rowH;
+  // Use standard Portrait A4 (297mm) when <= 28 rows; extend single poster height smoothly for larger sheets so it is ALWAYS 1 page.
+  const minComfortableRowH = 6.2;
+  const requiredPageH =
+    topFixedMm + sectionsOverhead + rows.length * minComfortableRowH + footerHeightMm;
   const pageW = 210;
-  const pageH = Math.max(190, Math.ceil(topFixedMm + tableContentH + footerHeightMm + 6));
+  const pageH = Math.max(297, Math.ceil(requiredPageH));
 
   const doc = new jsPDF({
     orientation: "portrait",
@@ -161,133 +161,149 @@ export async function exportWeeklyBulletinPdf(options: {
     loadImageAsset("/images/weekly-bulletin-header.png", 1376, 520),
   ]);
 
-  // Warm Luxury Pearl Ivory Canvas
-  doc.setFillColor(252, 251, 248);
+  // White background
+  doc.setFillColor(255, 255, 255);
   doc.rect(0, 0, pageW, pageH, "F");
 
-  // Top Right Maritime Header Artwork
+  // Top Header Visual (Right maritime ship banner + Left logo)
   if (bannerImg) {
     const imgW = 148;
     const imgH = 44;
     doc.addImage(bannerImg.dataUrl, "PNG", pageW - imgW, 0, imgW, imgH);
   }
-  // Smooth pearl left shield so the brand logo reads effortlessly
-  doc.setFillColor(252, 251, 248);
+  doc.setFillColor(255, 255, 255);
   doc.triangle(0, 0, 82, 0, 56, 46, "F");
   doc.rect(0, 0, 56, 46, "F");
 
-  // Top Champagne-Gold executive hairline border (#C89A3B)
-  doc.setFillColor(200, 154, 59);
-  doc.rect(0, 0, pageW, 1.8, "F");
-
   if (logo) {
-    const logoH = 25.5;
+    const logoH = 26;
     const logoW = logoH * logo.aspectRatio;
-    doc.addImage(logo.dataUrl, "PNG", marginX + 2, 7.5, logoW, logoH);
+    doc.addImage(logo.dataUrl, "PNG", marginX + 2, 7, logoW, logoH);
   }
 
-  // Luxury Midnight Sapphire Ribbon Banner (#07142B) with Gold Hairline Trim
-  const ribY = 43.5;
+  // Main Slanted Navy Title Ribbon (#0A2E6C)
+  const ribY = 44;
   const ribH = 11.5;
-  doc.setFillColor(7, 20, 43);
-  doc.rect(marginX, ribY, tableW, ribH, "F");
-  doc.setFillColor(200, 154, 59); // Brushed Champagne Gold bottom accent
-  doc.rect(marginX, ribY + ribH - 0.9, tableW, 0.9, "F");
+  doc.setFillColor(10, 46, 108);
+  doc.rect(marginX + 2, ribY, tableW - 4, ribH, "F");
+  doc.setFillColor(255, 255, 255);
+  doc.triangle(marginX + 2, ribY, marginX + 6, ribY, marginX + 2, ribY + ribH, "F");
+  doc.triangle(
+    pageW - marginX - 2,
+    ribY + ribH,
+    pageW - marginX - 6,
+    ribY + ribH,
+    pageW - marginX - 2,
+    ribY,
+    "F"
+  );
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(12.2);
+  doc.setFontSize(12.6);
   doc.setTextColor(255, 255, 255);
-  const weekSuffix = weekLabel ? `  ·  ${weekLabel}` : "";
+  const weekSuffix = weekLabel ? ` – ${weekLabel}` : "";
   const mainTitle =
     titleOverride ||
     (direction === "import"
       ? `LCL IMPORT – DIRECT SAILING SCHEDULE${weekSuffix}`
       : `LCL EXPORT SAILING SCHEDULE${weekSuffix}`);
-  doc.text(mainTitle, pageW / 2, ribY + 7.5, { align: "center" });
+  doc.text(mainTitle, pageW / 2, ribY + 7.8, { align: "center" });
 
-  // Secondary Executive Slate-Navy Corridor Strip with Champagne-Gold Text
-  const subY = ribY + ribH + 1.4;
-  const subH = 7.4;
-  doc.setFillColor(13, 37, 79);
-  doc.rect(marginX + 6, subY, tableW - 12, subH, "F");
-  doc.setDrawColor(200, 154, 59);
-  doc.setLineWidth(0.35);
-  doc.rect(marginX + 6, subY, tableW - 12, subH, "S");
+  // Secondary Teal Sub-Ribbon (#048E92)
+  const subY = ribY + ribH + 1.8;
+  const subH = 8.2;
+  doc.setFillColor(4, 142, 146);
+  doc.rect(marginX + 12, subY, tableW - 24, subH, "F");
+  doc.setFillColor(255, 255, 255);
+  doc.triangle(marginX + 12, subY, marginX + 16, subY, marginX + 12, subY + subH, "F");
+  doc.triangle(
+    pageW - marginX - 12,
+    subY + subH,
+    pageW - marginX - 16,
+    subY + subH,
+    pageW - marginX - 12,
+    subY,
+    "F"
+  );
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(8.4);
-  doc.setTextColor(246, 227, 166); // Soft Champagne Gold
+  doc.setFontSize(9.2);
+  doc.setTextColor(255, 255, 255);
   const subTitle =
     subTitleOverride ||
     (direction === "import"
       ? "CHINA  •  FAR-EAST  •  EUROPE  •  U.S.A TO CHENNAI"
-      : "CHENNAI TO GLOBAL DESTINATIONS  •  STUFFING AT TRIWAY CFS");
-  doc.text(subTitle, pageW / 2, subY + 5.1, { align: "center" });
+      : "CHENNAI TO GLOBAL DESTINATIONS  •  STUFFING: TRIWAY CFS");
+  doc.text(subTitle, pageW / 2, subY + 5.7, { align: "center" });
 
-  // Table Columns
+  // Table Geometry
   const colWidths =
     direction === "import"
-      ? [31, 24, 57, 27, 27, 28]
-      : [21, 29, 24, 24, 48, 24, 24];
+      ? [31, 24, 57, 27, 27, 28] // total = 194mm
+      : [21, 29, 24, 24, 48, 24, 24]; // total = 194mm
   const colHeaders =
     direction === "import"
       ? ["POL", "POD", "VESSEL & VOYAGE", "CFS CLOSING", "ETD ORIGIN", "ETA CHENNAI"]
       : ["POL", "POD", "CFS CLOSING", "STUFFING ON", "VESSEL / VOYAGE", "ETD CHENNAI", "ETA POD"];
 
-  let curY = subY + subH + 3.2;
+  let curY = subY + subH + 3.5;
 
-  // Dark Sapphire Column Header Bar
-  const thH = 8.0;
-  doc.setFillColor(7, 20, 43);
+  // Navy Table Header Row
+  const thH = 8.5;
+  doc.setFillColor(10, 46, 108);
   doc.rect(marginX, curY, tableW, thH, "F");
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(7.8);
-  doc.setTextColor(229, 197, 123);
+  doc.setFontSize(8.0);
+  doc.setTextColor(255, 255, 255);
 
   let cx = marginX;
   for (let c = 0; c < colHeaders.length; c++) {
     const w = colWidths[c];
-    doc.text(colHeaders[c], cx + w / 2, curY + 5.3, { align: "center" });
+    doc.text(colHeaders[c], cx + w / 2, curY + 5.6, { align: "center" });
     if (c < colHeaders.length - 1) {
-      doc.setDrawColor(40, 68, 118);
+      doc.setDrawColor(95, 130, 185);
       doc.setLineWidth(0.25);
-      doc.line(cx + w, curY + 1.2, cx + w, curY + thH - 1.2);
+      doc.line(cx + w, curY, cx + w, curY + thH);
     }
     cx += w;
   }
-  curY += thH + 1.4;
+  curY += thH + 1.5;
 
-  // Sections & Crisp Rows
+  const footerTop = pageH - footerHeightMm;
+  const availH = footerTop - curY;
+  const idealRowH = (availH - sectionsOverhead) / rows.length;
+  const rowH = Math.max(5.8, Math.min(8.2, idealRowH));
+
   for (const section of sections) {
-    // Luxury Sapphire Section Bar with Brushed Gold Left Accent
-    doc.setFillColor(16, 44, 92);
-    doc.rect(marginX, curY, tableW, secBannerH, "F");
-    doc.setFillColor(200, 154, 59);
-    doc.rect(marginX, curY, 3.2, secBannerH, "F");
+    // Slanted Orange Section Banner (#EC721C)
+    const bannerW = 72;
+    doc.setFillColor(236, 114, 28);
+    doc.rect(marginX, curY, bannerW, secBannerH, "F");
+    doc.setFillColor(255, 255, 255);
+    doc.triangle(
+      marginX + bannerW,
+      curY,
+      marginX + bannerW - 4.5,
+      curY + secBannerH,
+      marginX + bannerW,
+      curY + secBannerH,
+      "F"
+    );
 
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(8.0);
+    doc.setFontSize(8.2);
     doc.setTextColor(255, 255, 255);
-    doc.text(section.title, marginX + 6, curY + 4.6);
-
-    doc.setFontSize(7.2);
-    doc.setTextColor(229, 197, 123);
-    doc.text(
-      `${section.rows.length} SAILING${section.rows.length === 1 ? "" : "S"}`,
-      marginX + tableW - 4,
-      curY + 4.6,
-      { align: "right" }
-    );
-    curY += secBannerH + 0.4;
+    doc.text(section.title, marginX + 3, curY + 4.6);
+    curY += secBannerH + 0.6;
 
     for (let rIdx = 0; rIdx < section.rows.length; rIdx++) {
       const r = section.rows[rIdx];
       const isAlt = rIdx % 2 === 1;
-      doc.setFillColor(isAlt ? 245 : 255, isAlt ? 246 : 255, isAlt ? 250 : 255);
+      doc.setFillColor(isAlt ? 243 : 255, isAlt ? 246 : 255, isAlt ? 250 : 255);
       doc.rect(marginX, curY, tableW, rowH, "F");
 
-      doc.setDrawColor(218, 224, 234);
+      doc.setDrawColor(203, 213, 225);
       doc.setLineWidth(0.2);
       doc.rect(marginX, curY, tableW, rowH, "S");
 
@@ -311,98 +327,94 @@ export async function exportWeeklyBulletinPdf(options: {
               formatDdmmyyyy(r.eta),
             ];
 
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(direction === "import" ? 7.2 : 6.9);
+      doc.setTextColor(15, 23, 42);
+
       let rx = marginX;
-      const cfsColIndex = direction === "import" ? 3 : 2;
       for (let c = 0; c < cells.length; c++) {
         const w = colWidths[c];
         const isCentered = direction === "import" ? c >= 3 || c === 1 : c !== 4;
         if (c > 0) {
-          doc.setDrawColor(226, 232, 240);
+          doc.setDrawColor(214, 222, 232);
           doc.line(rx, curY, rx, curY + rowH);
         }
-
-        // Gold highlight fill in CFS Closing column for immediate cutoff visibility
-        if (c === cfsColIndex) {
-          doc.setFillColor(253, 247, 231);
-          doc.rect(rx + 1.2, curY + 0.9, w - 2.4, rowH - 1.8, "F");
-          doc.setDrawColor(216, 175, 85);
-          doc.setLineWidth(0.2);
-          doc.rect(rx + 1.2, curY + 0.9, w - 2.4, rowH - 1.8, "S");
-          doc.setTextColor(138, 92, 12);
-        } else if (c === cells.length - 1) {
-          doc.setTextColor(3, 117, 119);
-        } else {
-          doc.setTextColor(11, 29, 58);
-        }
-
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(direction === "import" ? 7.2 : 6.9);
         const safeText = fitCellText(doc, cells[c], w - 3);
         if (isCentered) {
-          doc.text(safeText, rx + w / 2, curY + rowH * 0.65, { align: "center" });
+          doc.text(safeText, rx + w / 2, curY + rowH * 0.66, { align: "center" });
         } else {
-          doc.text(safeText, rx + 2.2, curY + rowH * 0.65);
+          doc.text(safeText, rx + 2.0, curY + rowH * 0.66);
         }
         rx += w;
       }
       curY += rowH;
     }
-    curY += 1.2;
+    curY += 1.0;
   }
 
-  // Bottom Executive Concierge Booking Footer (always hugs directly below table cleanly)
-  const fy = pageH - footerHeightMm + 3;
-  doc.setFillColor(7, 20, 43);
-  doc.rect(marginX, fy, tableW, 22, "F");
-  doc.setFillColor(200, 154, 59);
-  doc.rect(marginX, fy, tableW, 0.8, "F");
-
-  // Clean pearl logo pill inside footer
-  doc.setFillColor(255, 255, 255);
-  doc.roundedRect(marginX + 3.5, fy + 3.2, 27, 15.6, 1.8, 1.8, "F");
+  // Bottom "FOR BOOKINGS —" Footer matching Reference Flyer
+  const fy = pageH - 38;
   if (logo) {
-    const fLogoH = 12.5;
+    const fLogoH = 14;
     const fLogoW = fLogoH * logo.aspectRatio;
-    doc.addImage(logo.dataUrl, "PNG", marginX + 6.5, fy + 4.8, fLogoW, fLogoH);
+    doc.addImage(logo.dataUrl, "PNG", marginX + 2, fy, fLogoW, fLogoH);
   }
 
-  const infoX = marginX + 36;
+  const infoStartX = marginX + 36;
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(9.2);
-  doc.setTextColor(229, 197, 123);
-  doc.text("FOR BOOKINGS & SPACE ALLOCATION", infoX, fy + 7.8);
+  doc.setFontSize(10.5);
+  doc.setTextColor(10, 46, 108);
+  doc.text("FOR BOOKINGS —", infoStartX, fy + 3);
+  doc.setDrawColor(10, 46, 108);
+  doc.setLineWidth(0.45);
+  doc.line(infoStartX, fy + 4.5, infoStartX + 34, fy + 4.5);
 
+  const rowY = fy + 10.5;
+  doc.setFillColor(10, 46, 108);
+  doc.circle(infoStartX + 2.5, rowY - 1, 2.5, "F");
   doc.setFont("helvetica", "bold");
   doc.setFontSize(7.5);
-  doc.setTextColor(255, 255, 255);
-  doc.text(`Mob: ${siteConfig.contact.phone}`, infoX, fy + 14.5);
+  doc.setTextColor(15, 23, 42);
+  doc.text(`Mob: ${siteConfig.contact.phone}`, infoStartX + 6.5, rowY);
 
-  doc.setTextColor(124, 200, 255);
+  doc.setDrawColor(180, 195, 215);
+  doc.setLineWidth(0.25);
+  doc.line(infoStartX + 46, rowY - 4, infoStartX + 46, rowY + 3);
+
+  doc.setFillColor(3, 152, 240);
+  doc.circle(infoStartX + 51, rowY - 1, 2.5, "F");
   doc.text(
-    `Email: ${direction === "export" ? siteConfig.contact.exportEmail : siteConfig.contact.importEmail}  |  ${siteConfig.contact.email}`,
-    infoX + 43,
-    fy + 14.5
+    `Email: ${direction === "export" ? siteConfig.contact.exportEmail : siteConfig.contact.importEmail}`,
+    infoStartX + 55,
+    rowY
   );
 
-  doc.setTextColor(229, 197, 123);
-  doc.text("www.nue-global.in", marginX + tableW - 4, fy + 14.5, { align: "right" });
+  doc.line(infoStartX + 102, rowY - 4, infoStartX + 102, rowY + 3);
 
-  // Tagline rule + Bottom Luxury Gold-Navy-Teal Ribbon
-  const tagY = pageH - 8.2;
+  doc.setFillColor(132, 191, 31);
+  doc.circle(infoStartX + 107, rowY - 1, 2.5, "F");
+  doc.text("Web: www.nue-global.in", infoStartX + 111, rowY);
+
+  const tagY = pageH - 14.5;
+  doc.setDrawColor(148, 163, 184);
+  doc.setLineWidth(0.25);
+  doc.line(marginX + 20, tagY - 1, marginX + 58, tagY - 1);
+  doc.line(pageW - marginX - 58, tagY - 1, pageW - marginX - 20, tagY - 1);
   doc.setFont("helvetica", "boldoblique");
-  doc.setFontSize(7.8);
-  doc.setTextColor(71, 85, 105);
-  doc.text("Global Freight & Logistics Solutions  ·  Moving Business Without Borders", pageW / 2, tagY, {
+  doc.setFontSize(8.5);
+  doc.setTextColor(30, 41, 59);
+  doc.text("Global Freight & Logistics Solutions", pageW / 2, tagY, {
     align: "center",
   });
 
-  const barY = pageH - 4.2;
-  doc.setFillColor(200, 154, 59);
-  doc.rect(0, barY, pageW * 0.34, 4.2, "F");
-  doc.setFillColor(7, 20, 43);
-  doc.rect(pageW * 0.34, barY, pageW * 0.36, 4.2, "F");
+  // Bottom Amber + Navy + Teal Wave Accent Strip
+  const barY = pageH - 6.5;
+  doc.setFillColor(251, 164, 3);
+  doc.rect(0, barY + 2, pageW * 0.45, 4.5, "F");
+  doc.setFillColor(10, 46, 108);
+  doc.rect(pageW * 0.25, barY + 1, pageW * 0.45, 5.5, "F");
   doc.setFillColor(4, 166, 168);
-  doc.rect(pageW * 0.70, barY, pageW * 0.30, 4.2, "F");
+  doc.rect(pageW * 0.55, barY, pageW * 0.45, 6.5, "F");
 
   const safeWeek = (weekLabel || "sailing").toLowerCase().replace(/[^a-z0-9]+/g, "-");
   doc.save(fileName || `nue-global-${safeWeek}-${direction}-schedule.pdf`);

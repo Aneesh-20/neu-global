@@ -44,15 +44,10 @@ export function GlobalNetworkMap({ compact = false }: { compact?: boolean }) {
                 <stop offset="100%" stopColor="#071327" stopOpacity="0" />
               </radialGradient>
               <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#0398F0" />
-                <stop offset="50%" stopColor="#E5C57B" />
-                <stop offset="100%" stopColor="#04A6A8" />
+                <stop offset="0%" stopColor="#008CE6" />
+                <stop offset="50%" stopColor="#7CC8FF" />
+                <stop offset="100%" stopColor="#F5A800" />
               </linearGradient>
-              <radialGradient id="hubTransitGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#FFF7D6" stopOpacity="1" />
-                <stop offset="50%" stopColor="#C89A3B" stopOpacity="0.7" />
-                <stop offset="100%" stopColor="#C89A3B" stopOpacity="0" />
-              </radialGradient>
             </defs>
 
             <rect width="1000" height="500" fill="#0A1933" />
@@ -85,39 +80,20 @@ export function GlobalNetworkMap({ compact = false }: { compact?: boolean }) {
               <path d="M 775 335 L 875 330 L 905 395 L 835 425 L 772 390 Z" />
             </g>
 
-            {/* Trade corridor arcs with luxury light-packet beacons */}
+            {/* Trade corridor arcs */}
             {CORRIDOR_PATHS.map((arc, idx) => {
               const active =
                 selectedHub.id === arc.from || selectedHub.id === arc.to;
               return (
-                <g key={idx}>
-                  <path
-                    d={arc.d}
-                    fill="none"
-                    stroke={active ? "url(#routeGrad)" : "#3B6CB7"}
-                    strokeWidth={active ? 2.6 : 1.3}
-                    strokeOpacity={active ? 0.95 : 0.4}
-                    className={active ? "animate-route-dash" : ""}
-                  />
-                  {active ? (
-                    <>
-                      <circle r="7.5" fill="url(#hubTransitGlow)">
-                        <animateMotion
-                          dur={`${4.2 + idx * 0.45}s`}
-                          repeatCount="indefinite"
-                          path={arc.d}
-                        />
-                      </circle>
-                      <circle r="2.4" fill="#FFF7D6">
-                        <animateMotion
-                          dur={`${4.2 + idx * 0.45}s`}
-                          repeatCount="indefinite"
-                          path={arc.d}
-                        />
-                      </circle>
-                    </>
-                  ) : null}
-                </g>
+                <path
+                  key={idx}
+                  d={arc.d}
+                  fill="none"
+                  stroke={active ? "url(#routeGrad)" : "#3B6CB7"}
+                  strokeWidth={active ? 2.6 : 1.3}
+                  strokeOpacity={active ? 0.95 : 0.4}
+                  className={active ? "animate-route-dash" : ""}
+                />
               );
             })}
 

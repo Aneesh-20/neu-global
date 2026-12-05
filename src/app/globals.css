@@ -8,7 +8,6 @@
   --navy-800: #132b52;
   --electric-blue: #008ce6;
   --amber-accent: #f5a800;
-  --gold-accent: #c89a3b;
   --surface-ice: #f6f8fb;
 }
 
@@ -39,10 +38,10 @@ h4,
   font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Luxury smooth maritime trade route motion */
+/* Subtle trade route stroke animation */
 @keyframes routeDash {
   0% {
-    stroke-dashoffset: 320;
+    stroke-dashoffset: 240;
   }
   100% {
     stroke-dashoffset: 0;
@@ -55,39 +54,52 @@ h4,
     transform: scale(1.03) translate3d(0, 0, 0);
   }
   50% {
-    transform: scale(1.075) translate3d(-0.8%, -0.5%, 0);
+    transform: scale(1.06) translate3d(-0.6%, -0.4%, 0);
   }
 }
 
 @keyframes pulseRing {
   0% {
-    transform: scale(0.85);
-    opacity: 0.85;
+    transform: scale(0.9);
+    opacity: 0.8;
   }
-  75% {
-    transform: scale(2.35);
+  70% {
+    transform: scale(2.1);
     opacity: 0;
   }
   100% {
-    transform: scale(2.35);
+    transform: scale(2.1);
     opacity: 0;
   }
 }
 
-@keyframes luxuryLogoReveal {
+.animate-route-dash {
+  stroke-dasharray: 8 6;
+  animation: routeDash 14s linear infinite;
+}
+
+.animate-hero-drift {
+  animation: slowDrift 22s ease-in-out infinite;
+}
+
+.animate-pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulseRing 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes splashLogoIn {
   0% {
     opacity: 0;
-    transform: scale(0.9) translateY(8px);
-    filter: blur(4px);
+    transform: scale(0.92);
   }
   100% {
     opacity: 1;
-    transform: scale(1) translateY(0);
-    filter: blur(0);
+    transform: scale(1);
   }
 }
 
-@keyframes luxuryHairlineFill {
+@keyframes splashBarFill {
   0% {
     transform: scaleX(0);
   }
@@ -96,54 +108,12 @@ h4,
   }
 }
 
-@keyframes luxuryCompassSpin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes luxurySubtleFloat {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-3px);
-  }
-}
-
-.animate-route-dash {
-  stroke-dasharray: 10 8;
-  animation: routeDash 18s linear infinite;
-}
-
-.animate-hero-drift {
-  animation: slowDrift 26s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-}
-
-.animate-pulse-ring {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: pulseRing 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
 .animate-splash-logo {
-  animation: luxuryLogoReveal 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: splashLogoIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-splash-bar {
-  animation: luxuryHairlineFill 2.35s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
-}
-
-.animate-luxury-orbit {
-  animation: luxuryCompassSpin 24s linear infinite;
-}
-
-.animate-luxury-float {
-  animation: luxurySubtleFloat 5s ease-in-out infinite;
+  animation: splashBarFill 2.2s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -154,9 +124,7 @@ h4,
   .animate-hero-drift,
   .animate-pulse-ring,
   .animate-splash-logo,
-  .animate-splash-bar,
-  .animate-luxury-orbit,
-  .animate-luxury-float {
+  .animate-splash-bar {
     animation: none;
   }
 }
