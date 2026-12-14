@@ -143,18 +143,20 @@ export async function exportWeeklyBulletinPdf(options: {
   if (!rows || rows.length === 0) return;
 
   const sections = groupWeeklyRows(rows, direction);
-  const topFixedMm = 79.5; // header banner + navy/teal ribbons + table column header
-  const footerHeightMm = 42;
-  const secBannerH = 6.6;
-  const secGapMm = 1.6;
+  const isOpt6 = headerTheme === "option6";
+  const topFixedMm = isOpt6 ? 63 : 79.5;
+  const footerHeightMm = isOpt6 ? 30 : 42;
+  const secBannerH = isOpt6 ? 6.2 : 6.6;
+  const secGapMm = isOpt6 ? 2.0 : 1.6;
   const sectionsOverhead = sections.length * (secBannerH + secGapMm);
 
-  // Use standard Portrait A4 (297mm) when <= 28 rows; extend single poster height smoothly for larger sheets so it is ALWAYS 1 page.
-  const minComfortableRowH = 6.2;
+  const minComfortableRowH = isOpt6 ? 10.6 : 6.2;
   const requiredPageH =
     topFixedMm + sectionsOverhead + rows.length * minComfortableRowH + footerHeightMm;
   const pageW = 210;
-  const pageH = Math.max(297, Math.ceil(requiredPageH));
+  const pageH = isOpt6
+    ? Math.max(210, Math.ceil(requiredPageH + 6))
+    : Math.max(297, Math.ceil(requiredPageH));
 
   const doc = new jsPDF({
     orientation: "portrait",
@@ -165,29 +167,31 @@ export async function exportWeeklyBulletinPdf(options: {
   const marginX = 8;
   const tableW = pageW - marginX * 2; // 194mm
 
-  const bannerUrl =
-    headerTheme === "option6"
-      ? "/images/ocean-bulletin-option6.jpg"
-      : "/images/weekly-bulletin-header.png";
+  const bannerUrl = isOpt6
+    ? "/images/ocean-bulletin-option6.jpg"
+    : "/images/weekly-bulletin-header.png";
 
   const [logo, bannerImg] = await Promise.all([
     loadImageAsset(siteConfig.logo.lightSurfaceSrc, 877, 545),
     loadImageAsset(bannerUrl, 1376, 520),
   ]);
 
-  // White background
-  doc.setFillColor(255, 255, 255);
+  // Background Canvas
+  if (isOpt6) {
+    doc.setFillColor(241, 245, 249);
+  } else {
+    doc.setFillColor(255, 255, 255);
+  }
   doc.rect(0, 0, pageW, pageH, "F");
 
-  if (headerTheme === "option6") {
+  if (isOpt6) {
     // Option 6 Sun-Gilded Ocean Carrier & Compass Telemetry Header (Weekly Schedule Only)
     if (bannerImg) {
-      const imgW = 168; // 168x44mm exact 1600:420 (3.81:1) aspect ratio — zero distortion!
+      const imgW = 168; // 168x44mm exact 1600:420 (3.81:1) aspect ratio
       const imgH = 44;
       doc.addImage(bannerImg.dataUrl, "JPEG", pageW - imgW, 0, imgW, imgH);
     }
 
-    // Concentric champagne-gold & sky-blue maritime compass + curved telemetry path beside logo
     doc.setDrawColor(246, 227, 166);
     doc.setLineWidth(0.35);
     doc.setLineDashPattern([1.2, 1.4], 0);
@@ -209,29 +213,229 @@ export async function exportWeeklyBulletinPdf(options: {
     doc.setTextColor(246, 227, 166);
     doc.text("GLOBAL ROUTE TELEMETRY", 86, 39.5, { align: "center" });
 
-    // Tight Curved Gold-Trimmed White Logo Crest (0..55mm, Zero Empty White Gap)
+    // Tight Curved Gold-Trimmed White Logo Crest
     doc.setFillColor(200, 154, 59);
     doc.ellipse(27, 22, 28, 28, "F");
     doc.rect(0, 0, 27, 44, "F");
     doc.setFillColor(255, 255, 255);
     doc.ellipse(26, 22, 27, 28, "F");
     doc.rect(0, 0, 26, 44, "F");
-    // Top Champagne-Gold Hairline & clean bottom clip under 44mm header
     doc.setFillColor(200, 154, 59);
     doc.rect(0, 0, pageW, 1.0, "F");
-    doc.setFillColor(255, 255, 255);
+    doc.setFillColor(241, 245, 249);
     doc.rect(0, 44, pageW, 8, "F");
-  } else {
-    // Classic Monthly Schedule Header Visual (Unchanged)
-    if (bannerImg) {
-      const imgW = 148;
-      const imgH = 44;
-      doc.addImage(bannerImg.dataUrl, "PNG", pageW - imgW, 0, imgW, imgH);
+
+    if (logo) {
+      const logoH = 25;
+      const logoW = logoH * logo.aspectRatio;
+      doc.addImage(logo.dataUrl, "PNG", marginX + 1.5, 8.5, logoW, logoH);
     }
+
+    // DESIGN C Masterboard Title Bar & Milestone Timeline Rows
+    const ribY = 47;
+    const ribH = 12.5;
+    doc.setFillColor(7, 20, 43);
+    doc.roundedRect(marginX, ribY, tableW, ribH, 2, 2, "F");
+    doc.setFillColor(200, 154, 59);
+    doc.rect(marginX, ribY + ribH - 1.0, tableW, 1.0, "F");
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(6.8);
+    doc.setTextColor(229, 197, 123);
+    doc.text(
+      subTitleOverride ||
+        (direction === "import"
+          ? "CHINA  •  FAR-EAST  •  EUROPE  •  U.S.A TO CHENNAI"
+          : "CHENNAI TO GLOBAL DESTINATIONS  •  STUFFING: TRIWAY CFS"),
+      marginX + 4,
+      ribY + 4.3
+    );
+
+    doc.setFontSize(11.2);
+    doc.setTextColor(255, 255, 255);
+    const weekSuffix = weekLabel ? `  ·  ${weekLabel}` : "";
+    doc.text(
+      titleOverride ||
+        (direction === "import"
+          ? `LCL IMPORT SAILING SCHEDULE${weekSuffix}`
+          : `LCL EXPORT SAILING SCHEDULE${weekSuffix}`),
+      marginX + 4,
+      ribY + 9.6
+    );
+
+    // LIVE ROUTE TIMELINE pill on right
+    doc.setFillColor(32, 48, 76);
+    doc.setDrawColor(200, 154, 59);
+    doc.setLineWidth(0.3);
+    doc.roundedRect(marginX + tableW - 42, ribY + 3, 38, 6.2, 2.5, 2.5, "FD");
+    doc.setFontSize(6.6);
+    doc.setTextColor(246, 227, 166);
+    doc.text("LIVE ROUTE TIMELINE", marginX + tableW - 23, ribY + 7.1, { align: "center" });
+
+    let curY = ribY + ribH + 3.5;
+    const accents: [number, number, number][] = [
+      [3, 152, 240],
+      [4, 166, 168],
+      [200, 154, 59],
+      [10, 46, 108],
+    ];
+
+    for (let sIdx = 0; sIdx < sections.length; sIdx++) {
+      const section = sections[sIdx];
+      const acc = accents[sIdx % accents.length];
+
+      // Section Header Card Strip
+      doc.setFillColor(7, 20, 43);
+      doc.rect(marginX, curY, tableW, secBannerH, "F");
+      doc.setFillColor(acc[0], acc[1], acc[2]);
+      doc.rect(marginX, curY, 2.5, secBannerH, "F");
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(7.6);
+      doc.setTextColor(255, 255, 255);
+      doc.text(section.title, marginX + 5, curY + 4.3);
+
+      doc.setFontSize(7.0);
+      doc.setTextColor(246, 227, 166);
+      doc.text(
+        `${section.rows.length} Sailing${section.rows.length === 1 ? "" : "s"}`,
+        marginX + tableW - 3.5,
+        curY + 4.3,
+        { align: "right" }
+      );
+      curY += secBannerH;
+
+      const cardRowH = minComfortableRowH;
+      for (let rIdx = 0; rIdx < section.rows.length; rIdx++) {
+        const r = section.rows[rIdx];
+        const isAlt = rIdx % 2 === 1;
+        doc.setFillColor(isAlt ? 248 : 255, isAlt ? 251 : 255, isAlt ? 255 : 255);
+        doc.rect(marginX, curY, tableW, cardRowH, "F");
+        doc.setDrawColor(218, 226, 236);
+        doc.setLineWidth(0.2);
+        doc.rect(marginX, curY, tableW, cardRowH, "S");
+
+        // Left: POL -> POD & Vessel / Voyage
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(7.6);
+        doc.setTextColor(7, 20, 43);
+        const routeTxt = `${r.pol}  ->  ${r.pod}`;
+        doc.text(fitCellText(doc, routeTxt, 62), marginX + 3.5, curY + 4.4);
+
+        doc.setFont("courier", "bold");
+        doc.setFontSize(6.6);
+        doc.setTextColor(71, 85, 105);
+        const vesselMeta =
+          direction === "export" && r.stuffingAt
+            ? `${r.vesselVoyage}  (${r.stuffingAt})`
+            : r.vesselVoyage;
+        doc.text(fitCellText(doc, vesselMeta, 64), marginX + 3.5, curY + 8.6);
+
+        // Right Zone: 3-Stop Milestone Timeline with exact requested labels
+        const x1 = marginX + 88;
+        const x2 = marginX + 132;
+        const x3 = marginX + 174;
+        const lineY = curY + 5.2;
+
+        doc.setDrawColor(200, 154, 59);
+        doc.setLineWidth(0.45);
+        doc.line(x1, lineY, x2, lineY);
+        doc.setDrawColor(4, 166, 168);
+        doc.line(x2, lineY, x3, lineY);
+
+        // Node 1: CFS Closing
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(5.8);
+        doc.setTextColor(138, 92, 12);
+        doc.text("CFS Closing", x1, curY + 3.0, { align: "center" });
+        doc.setFillColor(200, 154, 59);
+        doc.circle(x1, lineY, 1.35, "F");
+        doc.setFont("courier", "bold");
+        doc.setFontSize(7.0);
+        doc.setTextColor(7, 20, 43);
+        doc.text(formatDdmmyyyy(r.cfsClosing), x1, curY + 9.2, { align: "center" });
+
+        // Node 2: ETD ORIGIN / ETD CHENNAI
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(5.8);
+        doc.setTextColor(2, 119, 194);
+        doc.text(direction === "import" ? "ETD ORIGIN" : "ETD CHENNAI", x2, curY + 3.0, {
+          align: "center",
+        });
+        doc.setFillColor(3, 152, 240);
+        doc.circle(x2, lineY, 1.35, "F");
+        doc.setFont("courier", "bold");
+        doc.setFontSize(7.0);
+        doc.setTextColor(2, 119, 194);
+        doc.text(formatDdmmyyyy(r.etd), x2, curY + 9.2, { align: "center" });
+
+        // Node 3: ETA CHENNAI / ETA POD
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(5.8);
+        doc.setTextColor(3, 117, 119);
+        doc.text(direction === "import" ? "ETA CHENNAI" : `ETA ${r.pod}`, x3, curY + 3.0, {
+          align: "center",
+        });
+        doc.setFillColor(4, 166, 168);
+        doc.circle(x3, lineY, 1.35, "F");
+        doc.setFont("courier", "bold");
+        doc.setFontSize(7.0);
+        doc.setTextColor(3, 117, 119);
+        doc.text(formatDdmmyyyy(r.eta), x3, curY + 9.2, { align: "center" });
+
+        curY += cardRowH;
+      }
+      curY += secGapMm;
+    }
+
+    // Bottom VIP Concierge Booking Footer (always hugs below content)
+    const fy = pageH - footerHeightMm + 4;
+    doc.setFillColor(7, 20, 43);
+    doc.roundedRect(marginX, fy, tableW, 20, 2, 2, "F");
+    doc.setFillColor(200, 154, 59);
+    doc.rect(marginX, fy, tableW, 0.9, "F");
+
     doc.setFillColor(255, 255, 255);
-    doc.triangle(0, 0, 82, 0, 56, 46, "F");
-    doc.rect(0, 0, 56, 46, "F");
+    doc.roundedRect(marginX + 3, fy + 2.8, 24, 14.4, 1.5, 1.5, "F");
+    if (logo) {
+      const fLogoH = 11.5;
+      const fLogoW = fLogoH * logo.aspectRatio;
+      doc.addImage(logo.dataUrl, "PNG", marginX + 5.5, fy + 4.2, fLogoW, fLogoH);
+    }
+
+    const infoX = marginX + 32;
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.2);
+    doc.setTextColor(229, 197, 123);
+    doc.text("FOR BOOKINGS & SPACE ALLOCATION", infoX, fy + 7.2);
+
+    doc.setFontSize(7.2);
+    doc.setTextColor(255, 255, 255);
+    doc.text(
+      `Mob: ${siteConfig.contact.phone}   |   Email: ${
+        direction === "export" ? siteConfig.contact.exportEmail : siteConfig.contact.importEmail
+      } / ${siteConfig.contact.email}`,
+      infoX,
+      fy + 13.8
+    );
+
+    doc.setTextColor(94, 234, 212);
+    doc.text("www.nue-global.in", marginX + tableW - 4, fy + 13.8, { align: "right" });
+
+    const safeWeek = (weekLabel || "sailing").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    doc.save(fileName || `nue-global-${safeWeek}-${direction}-schedule.pdf`);
+    return;
   }
+
+  // Classic Monthly Schedule Header Visual (Unchanged)
+  if (bannerImg) {
+    const imgW = 148;
+    const imgH = 44;
+    doc.addImage(bannerImg.dataUrl, "PNG", pageW - imgW, 0, imgW, imgH);
+  }
+  doc.setFillColor(255, 255, 255);
+  doc.triangle(0, 0, 82, 0, 56, 46, "F");
+  doc.rect(0, 0, 56, 46, "F");
 
   if (logo) {
     const logoH = 25;
