@@ -166,7 +166,9 @@ export async function exportWeeklyBulletinPdf(options: {
   const tableW = pageW - marginX * 2; // 194mm
 
   const bannerUrl =
-    headerTheme === "option6" ? "/images/ocean-freight.jpg" : "/images/weekly-bulletin-header.png";
+    headerTheme === "option6"
+      ? "/images/ocean-bulletin-option6.jpg"
+      : "/images/weekly-bulletin-header.png";
 
   const [logo, bannerImg] = await Promise.all([
     loadImageAsset(siteConfig.logo.lightSurfaceSrc, 877, 545),
@@ -180,7 +182,7 @@ export async function exportWeeklyBulletinPdf(options: {
   if (headerTheme === "option6") {
     // Option 6 Sun-Gilded Ocean Carrier & Compass Telemetry Header (Weekly Schedule Only)
     if (bannerImg) {
-      const imgW = 168;
+      const imgW = 168; // 168x44mm exact 1600:420 (3.81:1) aspect ratio — zero distortion!
       const imgH = 44;
       doc.addImage(bannerImg.dataUrl, "JPEG", pageW - imgW, 0, imgW, imgH);
     }
@@ -188,10 +190,13 @@ export async function exportWeeklyBulletinPdf(options: {
     // Concentric champagne-gold & sky-blue maritime compass + curved telemetry path beside logo
     doc.setDrawColor(246, 227, 166);
     doc.setLineWidth(0.35);
+    doc.setLineDashPattern([1.2, 1.4], 0);
     doc.circle(86, 22, 13, "S");
     doc.setDrawColor(124, 200, 255);
     doc.setLineWidth(0.25);
+    doc.setLineDashPattern([2.2, 1.1], 0);
     doc.circle(86, 22, 8.8, "S");
+    doc.setLineDashPattern([], 0);
     doc.setDrawColor(246, 227, 166);
     doc.setLineWidth(0.45);
     doc.line(54, 28, 198, 13);
