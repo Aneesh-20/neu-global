@@ -128,9 +128,18 @@ export async function exportWeeklyBulletinPdf(options: {
   titleOverride?: string;
   subTitleOverride?: string;
   fileName?: string;
+  headerTheme?: "classic" | "option6";
   rows: AnyScheduleRow[];
 }): Promise<void> {
-  const { direction, weekLabel, titleOverride, subTitleOverride, fileName, rows } = options;
+  const {
+    direction,
+    weekLabel,
+    titleOverride,
+    subTitleOverride,
+    fileName,
+    headerTheme = "classic",
+    rows,
+  } = options;
   if (!rows || rows.length === 0) return;
 
   const sections = groupWeeklyRows(rows, direction);
@@ -156,29 +165,73 @@ export async function exportWeeklyBulletinPdf(options: {
   const marginX = 8;
   const tableW = pageW - marginX * 2; // 194mm
 
+  const bannerUrl =
+    headerTheme === "option6" ? "/images/ocean-freight.jpg" : "/images/weekly-bulletin-header.png";
+
   const [logo, bannerImg] = await Promise.all([
     loadImageAsset(siteConfig.logo.lightSurfaceSrc, 877, 545),
-    loadImageAsset("/images/weekly-bulletin-header.png", 1376, 520),
+    loadImageAsset(bannerUrl, 1376, 520),
   ]);
 
   // White background
   doc.setFillColor(255, 255, 255);
   doc.rect(0, 0, pageW, pageH, "F");
 
-  // Top Header Visual (Right maritime ship banner + Left logo)
-  if (bannerImg) {
-    const imgW = 148;
-    const imgH = 44;
-    doc.addImage(bannerImg.dataUrl, "PNG", pageW - imgW, 0, imgW, imgH);
+  if (headerTheme === "option6") {
+    // Option 6 Sun-Gilded Ocean Carrier & Compass Telemetry Header (Weekly Schedule Only)
+    if (bannerImg) {
+      const imgW = 168;
+      const imgH = 44;
+      doc.addImage(bannerImg.dataUrl, "JPEG", pageW - imgW, 0, imgW, imgH);
+    }
+
+    // Concentric champagne-gold & sky-blue maritime compass + curved telemetry path beside logo
+    doc.setDrawColor(246, 227, 166);
+    doc.setLineWidth(0.35);
+    doc.circle(86, 22, 13, "S");
+    doc.setDrawColor(124, 200, 255);
+    doc.setLineWidth(0.25);
+    doc.circle(86, 22, 8.8, "S");
+    doc.setDrawColor(246, 227, 166);
+    doc.setLineWidth(0.45);
+    doc.line(54, 28, 198, 13);
+    doc.setFillColor(246, 227, 166);
+    doc.circle(86, 22, 1.3, "F");
+    doc.setFillColor(255, 255, 255);
+    doc.circle(136, 19.5, 1.1, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(5.5);
+    doc.setTextColor(246, 227, 166);
+    doc.text("GLOBAL ROUTE TELEMETRY", 86, 39.5, { align: "center" });
+
+    // Tight Curved Gold-Trimmed White Logo Crest (0..55mm, Zero Empty White Gap)
+    doc.setFillColor(200, 154, 59);
+    doc.ellipse(27, 22, 28, 28, "F");
+    doc.rect(0, 0, 27, 44, "F");
+    doc.setFillColor(255, 255, 255);
+    doc.ellipse(26, 22, 27, 28, "F");
+    doc.rect(0, 0, 26, 44, "F");
+    // Top Champagne-Gold Hairline & clean bottom clip under 44mm header
+    doc.setFillColor(200, 154, 59);
+    doc.rect(0, 0, pageW, 1.0, "F");
+    doc.setFillColor(255, 255, 255);
+    doc.rect(0, 44, pageW, 8, "F");
+  } else {
+    // Classic Monthly Schedule Header Visual (Unchanged)
+    if (bannerImg) {
+      const imgW = 148;
+      const imgH = 44;
+      doc.addImage(bannerImg.dataUrl, "PNG", pageW - imgW, 0, imgW, imgH);
+    }
+    doc.setFillColor(255, 255, 255);
+    doc.triangle(0, 0, 82, 0, 56, 46, "F");
+    doc.rect(0, 0, 56, 46, "F");
   }
-  doc.setFillColor(255, 255, 255);
-  doc.triangle(0, 0, 82, 0, 56, 46, "F");
-  doc.rect(0, 0, 56, 46, "F");
 
   if (logo) {
-    const logoH = 26;
+    const logoH = 25;
     const logoW = logoH * logo.aspectRatio;
-    doc.addImage(logo.dataUrl, "PNG", marginX + 2, 7, logoW, logoH);
+    doc.addImage(logo.dataUrl, "PNG", marginX + 1.5, 8.5, logoW, logoH);
   }
 
   // Main Slanted Navy Title Ribbon (#0A2E6C)

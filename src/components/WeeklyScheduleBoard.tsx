@@ -257,6 +257,7 @@ export function WeeklyScheduleBoard() {
                   direction: directionTab,
                   weekLabel,
                   rows: filteredRows,
+                  headerTheme: "option6",
                 });
               } finally {
                 setExportingPdf(false);
@@ -276,28 +277,117 @@ export function WeeklyScheduleBoard() {
 
       {/* Complete Bulletin Flyer Sheet matching Reference Poster Design */}
       <div className="mx-auto max-w-5xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-[#0A2E6C]/10">
-        {/* 1. Flyer Hero Banner: Left Logo + Right Sunlit Container Vessel Terminal */}
-        <div className="relative h-36 overflow-hidden bg-white sm:h-48">
+        {/* Top Champagne-Gold Hairline Bar */}
+        <div
+          aria-hidden="true"
+          className="h-1 w-full bg-[linear-gradient(90deg,#C89A3B_0%,#F6E3A6_50%,#C89A3B_100%)]"
+        />
+
+        {/* 1. Option 6 Header: Left Logo Crest + Sun-Gilded Ocean Carrier & Luxury Compass Animation */}
+        <div className="relative h-40 overflow-hidden bg-[#07142B] sm:h-52">
           <Image
-            src="/images/weekly-bulletin-header.png"
-            alt="Container vessel docked beside ship-to-shore terminal gantry cranes"
+            src="/images/ocean-freight.jpg"
+            alt="Sun-gilded ocean container vessel cutting across deep sapphire waters"
             fill
+            priority
             sizes="(max-width: 1024px) 100vw, 1024px"
-            className="object-cover object-right"
+            className="animate-hero-drift object-cover object-center brightness-95 contrast-105"
           />
-          {/* Smooth curved white fade from left behind the brand logo */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-white via-white/90 via-35% to-transparent sm:via-30%"
+            className="absolute inset-0 bg-gradient-to-r from-[#07142B]/70 via-[#07142B]/20 to-transparent"
           />
-          <div className="relative flex h-full items-center px-5 sm:px-9">
+
+          {/* Luxury Rotating Maritime Compass & Glowing Telemetry Vector beside Logo */}
+          <svg
+            viewBox="0 0 1120 250"
+            preserveAspectRatio="xMidYMid slice"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+          >
+            <defs>
+              <radialGradient id="wkCompassGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#FFF7D6" stopOpacity="1" />
+                <stop offset="45%" stopColor="#F6E3A6" stopOpacity="0.7" />
+                <stop offset="100%" stopColor="#C89A3B" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <g transform="translate(430 126)">
+              <circle
+                cx="0"
+                cy="0"
+                r="76"
+                fill="none"
+                stroke="#F6E3A6"
+                strokeWidth="1.25"
+                strokeDasharray="4 6"
+                opacity="0.78"
+                className="animate-compass-spin"
+              />
+              <circle
+                cx="0"
+                cy="0"
+                r="52"
+                fill="none"
+                stroke="#7CC8FF"
+                strokeWidth="1"
+                strokeDasharray="10 5"
+                strokeOpacity="0.62"
+                className="animate-compass-reverse"
+              />
+              <line x1="-90" y1="0" x2="90" y2="0" stroke="#F6E3A6" strokeWidth="0.8" strokeOpacity="0.4" />
+              <line x1="0" y1="-90" x2="0" y2="90" stroke="#F6E3A6" strokeWidth="0.8" strokeOpacity="0.4" />
+            </g>
+
+            <path
+              d="M 255 162 Q 430 126 675 112 T 1065 72"
+              fill="none"
+              stroke="#F6E3A6"
+              strokeWidth="2"
+              strokeOpacity="0.85"
+            />
+            <circle cx="430" cy="126" r="5" fill="#F6E3A6" />
+            <circle cx="715" cy="110" r="4.5" fill="#FFFFFF" opacity="0.85" />
+
+            {/* Moving Champagne-Gold Heading Beacon along Route Curve */}
+            <circle r="10" fill="url(#wkCompassGlow)">
+              <animateMotion dur="7s" repeatCount="indefinite" path="M 255 162 Q 430 126 675 112 T 1065 72" />
+            </circle>
+            <circle r="3.4" fill="#FFF7D6">
+              <animateMotion dur="7s" repeatCount="indefinite" path="M 255 162 Q 430 126 675 112 T 1065 72" />
+            </circle>
+
+            <text
+              x="430"
+              y="222"
+              fill="#F6E3A6"
+              fontSize="8.8"
+              fontWeight="800"
+              textAnchor="middle"
+              letterSpacing="1.6"
+            >
+              GLOBAL ROUTE TELEMETRY
+            </text>
+          </svg>
+
+          {/* Tight Gold-Bordered White Curve Crest for Logo (Zero blank white gap) */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-y-0 left-0 z-10 w-[206px] rounded-r-[110px] bg-[linear-gradient(180deg,#C89A3B,#F6E3A6)] sm:w-[270px] sm:rounded-r-[130px]"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-y-0 left-0 z-10 w-[200px] rounded-r-[110px] bg-white sm:w-[264px] sm:rounded-r-[130px]"
+          />
+
+          <div className="relative z-20 flex h-full w-[196px] items-center justify-center px-4 sm:w-[250px] sm:px-6">
             <Image
               src={siteConfig.logo.lightSurfaceSrc}
               alt={siteConfig.logo.alt}
               width={877}
               height={545}
               priority
-              className="h-auto w-[145px] sm:w-[195px] object-contain drop-shadow-sm"
+              className="h-auto w-[142px] sm:w-[190px] object-contain"
             />
           </div>
         </div>
