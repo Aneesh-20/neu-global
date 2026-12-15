@@ -286,112 +286,257 @@ export function WeeklyScheduleBoard() {
           className="h-1 w-full bg-[linear-gradient(90deg,#C89A3B_0%,#F6E3A6_50%,#C89A3B_100%)]"
         />
 
-        {/* 1. Option 6 Header: Left Logo Crest + Sun-Gilded Ocean Carrier & Luxury Compass Animation */}
-        <div className="relative h-40 overflow-hidden bg-[#07142B] sm:h-52">
-          <Image
-            src="/images/ocean-freight.jpg"
-            alt="Sun-gilded ocean container vessel cutting across deep sapphire waters"
-            fill
-            priority
-            sizes="(max-width: 1024px) 100vw, 1024px"
-            className="animate-hero-drift object-cover object-center brightness-95 contrast-105"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#07142B]/70 via-[#07142B]/20 to-transparent"
-          />
+        {/* 1. Header Banner: Ultra-HD Multimodal Network (Export) or Option 6 Ocean Carrier (Import) */}
+        {directionTab === "export" ? (
+          <div className="relative h-[210px] overflow-hidden bg-[#E9EFF5] sm:h-[320px] lg:h-[360px]">
+            <Image
+              src="/images/export-multimodal-header.jpg"
+              alt="Ultra-high-resolution multimodal global freight network spanning air, ocean, rail, and road across world hubs"
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 1024px"
+              className="animate-hero-drift object-cover object-center contrast-[1.03]"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 w-[34%] bg-gradient-to-r from-[#F4F7FA] via-[#F4F7FA]/65 to-transparent"
+            />
 
-          <svg
-            viewBox="0 0 1120 250"
-            preserveAspectRatio="xMidYMid slice"
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-10 h-full w-full"
-          >
-            <defs>
-              <radialGradient id="wkCompassGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#FFF7D6" stopOpacity="1" />
-                <stop offset="45%" stopColor="#F6E3A6" stopOpacity="0.7" />
-                <stop offset="100%" stopColor="#C89A3B" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            <g transform="translate(430 126)">
-              <circle
-                cx="0"
-                cy="0"
-                r="76"
+            {/* Synchronized 1100x400 (2.75:1) Multimodal Telemetry Route & Pin Pulse Animation */}
+            <svg
+              viewBox="0 0 1100 400"
+              preserveAspectRatio="xMidYMid slice"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+            >
+              <defs>
+                <radialGradient id="expMultimodalGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="1" />
+                  <stop offset="35%" stopColor="#F6E3A6" stopOpacity="0.92" />
+                  <stop offset="70%" stopColor="#0398F0" stopOpacity="0.4" />
+                  <stop offset="100%" stopColor="#0398F0" stopOpacity="0" />
+                </radialGradient>
+                <linearGradient id="expGoldRouteGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#C89A3B" stopOpacity="0.85" />
+                  <stop offset="50%" stopColor="#F6E3A6" stopOpacity="0.95" />
+                  <stop offset="100%" stopColor="#0398F0" stopOpacity="0.85" />
+                </linearGradient>
+              </defs>
+
+              {/* Perspective Radar Pulse Halos anchored directly under each 3D red map pin */}
+              {[
+                { cx: 434.5, cy: 308.5, delay: "0s" },
+                { cx: 522, cy: 363.5, delay: "0.7s" },
+                { cx: 737, cy: 367.5, delay: "1.4s" },
+                { cx: 937, cy: 314.5, delay: "2.1s" },
+                { cx: 1030, cy: 370, delay: "2.8s" },
+              ].map((pin) => (
+                <g key={`${pin.cx}-${pin.cy}`}>
+                  <ellipse
+                    cx={pin.cx}
+                    cy={pin.cy}
+                    rx="14"
+                    ry="4.5"
+                    fill="none"
+                    stroke="#C89A3B"
+                    strokeWidth="1.35"
+                    className="animate-pulse-ring"
+                    style={{ animationDelay: pin.delay, transformBox: "fill-box", transformOrigin: "center" }}
+                  />
+                  <ellipse
+                    cx={pin.cx}
+                    cy={pin.cy}
+                    rx="8"
+                    ry="2.6"
+                    fill="none"
+                    stroke="#0398F0"
+                    strokeWidth="1.1"
+                    opacity="0.7"
+                  />
+                </g>
+              ))}
+
+              {/* Flowing Transoceanic Maritime & Multimodal Pin Corridor */}
+              <path
+                d="M 434.5 308.5 Q 478 334 522 363.5 Q 630 330 737 367.5 Q 842 325 937 314.5 Q 985 335 1030 370"
+                fill="none"
+                stroke="url(#expGoldRouteGrad)"
+                strokeWidth="1.8"
+                strokeOpacity="0.78"
+                className="animate-route-dash"
+              />
+
+              {/* High-Altitude Air-Freight Express Arc */}
+              <path
+                d="M 434.5 308.5 Q 690 88 937 314.5"
                 fill="none"
                 stroke="#F6E3A6"
-                strokeWidth="1.25"
-                strokeDasharray="4 6"
-                opacity="0.78"
-                className="animate-compass-spin"
+                strokeWidth="1.2"
+                strokeDasharray="6 7"
+                strokeOpacity="0.65"
               />
-              <circle
-                cx="0"
-                cy="0"
-                r="52"
-                fill="none"
-                stroke="#7CC8FF"
-                strokeWidth="1"
-                strokeDasharray="10 5"
-                strokeOpacity="0.62"
-                className="animate-compass-reverse"
+
+              {/* Gliding Luminous Freight Beacons along Multimodal & Air Corridors */}
+              <circle r="8.5" fill="url(#expMultimodalGlow)">
+                <animateMotion
+                  dur="7.5s"
+                  repeatCount="indefinite"
+                  path="M 434.5 308.5 Q 478 334 522 363.5 Q 630 330 737 367.5 Q 842 325 937 314.5 Q 985 335 1030 370"
+                />
+              </circle>
+              <circle r="3" fill="#FFF7D6">
+                <animateMotion
+                  dur="7.5s"
+                  repeatCount="indefinite"
+                  path="M 434.5 308.5 Q 478 334 522 363.5 Q 630 330 737 367.5 Q 842 325 937 314.5 Q 985 335 1030 370"
+                />
+              </circle>
+              <circle r="6.5" fill="url(#expMultimodalGlow)">
+                <animateMotion
+                  dur="6.2s"
+                  begin="1.2s"
+                  repeatCount="indefinite"
+                  path="M 434.5 308.5 Q 690 88 937 314.5"
+                />
+              </circle>
+              <circle r="2.4" fill="#FFFFFF">
+                <animateMotion
+                  dur="6.2s"
+                  begin="1.2s"
+                  repeatCount="indefinite"
+                  path="M 434.5 308.5 Q 690 88 937 314.5"
+                />
+              </circle>
+            </svg>
+
+            {/* Tight Gold-Bordered White Curve Crest for Logo (Zero blank white gap) */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 z-10 w-[198px] rounded-r-[135px] bg-[linear-gradient(180deg,#C89A3B,#F6E3A6)] sm:w-[274px] sm:rounded-r-[180px]"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 z-10 w-[192px] rounded-r-[135px] bg-white sm:w-[268px] sm:rounded-r-[180px]"
+            />
+
+            <div className="relative z-20 flex h-full w-[188px] items-center justify-center px-4 sm:w-[254px] sm:px-6">
+              <Image
+                src={siteConfig.logo.lightSurfaceSrc}
+                alt={siteConfig.logo.alt}
+                width={877}
+                height={545}
+                priority
+                className="h-auto w-[140px] object-contain sm:w-[196px]"
               />
-              <line x1="-90" y1="0" x2="90" y2="0" stroke="#F6E3A6" strokeWidth="0.8" strokeOpacity="0.4" />
-              <line x1="0" y1="-90" x2="0" y2="90" stroke="#F6E3A6" strokeWidth="0.8" strokeOpacity="0.4" />
-            </g>
-
-            <path
-              d="M 255 162 Q 430 126 675 112 T 1065 72"
-              fill="none"
-              stroke="#F6E3A6"
-              strokeWidth="2"
-              strokeOpacity="0.85"
-            />
-            <circle cx="430" cy="126" r="5" fill="#F6E3A6" />
-            <circle cx="715" cy="110" r="4.5" fill="#FFFFFF" opacity="0.85" />
-
-            <circle r="10" fill="url(#wkCompassGlow)">
-              <animateMotion dur="7s" repeatCount="indefinite" path="M 255 162 Q 430 126 675 112 T 1065 72" />
-            </circle>
-            <circle r="3.4" fill="#FFF7D6">
-              <animateMotion dur="7s" repeatCount="indefinite" path="M 255 162 Q 430 126 675 112 T 1065 72" />
-            </circle>
-
-            <text
-              x="430"
-              y="222"
-              fill="#F6E3A6"
-              fontSize="8.8"
-              fontWeight="800"
-              textAnchor="middle"
-              letterSpacing="1.6"
-            >
-              GLOBAL ROUTE TELEMETRY
-            </text>
-          </svg>
-
-          {/* Tight Gold-Bordered White Curve Crest for Logo (Zero blank white gap) */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-y-0 left-0 z-10 w-[206px] rounded-r-[110px] bg-[linear-gradient(180deg,#C89A3B,#F6E3A6)] sm:w-[270px] sm:rounded-r-[130px]"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-y-0 left-0 z-10 w-[200px] rounded-r-[110px] bg-white sm:w-[264px] sm:rounded-r-[130px]"
-          />
-
-          <div className="relative z-20 flex h-full w-[196px] items-center justify-center px-4 sm:w-[250px] sm:px-6">
-            <Image
-              src={siteConfig.logo.lightSurfaceSrc}
-              alt={siteConfig.logo.alt}
-              width={877}
-              height={545}
-              priority
-              className="h-auto w-[142px] sm:w-[190px] object-contain"
-            />
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="relative h-40 overflow-hidden bg-[#07142B] sm:h-52">
+            <Image
+              src="/images/ocean-freight.jpg"
+              alt="Sun-gilded ocean container vessel cutting across deep sapphire waters"
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 1024px"
+              className="animate-hero-drift object-cover object-center brightness-95 contrast-105"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-r from-[#07142B]/70 via-[#07142B]/20 to-transparent"
+            />
+
+            <svg
+              viewBox="0 0 1120 250"
+              preserveAspectRatio="xMidYMid slice"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+            >
+              <defs>
+                <radialGradient id="wkCompassGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#FFF7D6" stopOpacity="1" />
+                  <stop offset="45%" stopColor="#F6E3A6" stopOpacity="0.7" />
+                  <stop offset="100%" stopColor="#C89A3B" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+              <g transform="translate(430 126)">
+                <circle
+                  cx="0"
+                  cy="0"
+                  r="76"
+                  fill="none"
+                  stroke="#F6E3A6"
+                  strokeWidth="1.25"
+                  strokeDasharray="4 6"
+                  opacity="0.78"
+                  className="animate-compass-spin"
+                />
+                <circle
+                  cx="0"
+                  cy="0"
+                  r="52"
+                  fill="none"
+                  stroke="#7CC8FF"
+                  strokeWidth="1"
+                  strokeDasharray="10 5"
+                  strokeOpacity="0.62"
+                  className="animate-compass-reverse"
+                />
+                <line x1="-90" y1="0" x2="90" y2="0" stroke="#F6E3A6" strokeWidth="0.8" strokeOpacity="0.4" />
+                <line x1="0" y1="-90" x2="0" y2="90" stroke="#F6E3A6" strokeWidth="0.8" strokeOpacity="0.4" />
+              </g>
+
+              <path
+                d="M 255 162 Q 430 126 675 112 T 1065 72"
+                fill="none"
+                stroke="#F6E3A6"
+                strokeWidth="2"
+                strokeOpacity="0.85"
+              />
+              <circle cx="430" cy="126" r="5" fill="#F6E3A6" />
+              <circle cx="715" cy="110" r="4.5" fill="#FFFFFF" opacity="0.85" />
+
+              <circle r="10" fill="url(#wkCompassGlow)">
+                <animateMotion dur="7s" repeatCount="indefinite" path="M 255 162 Q 430 126 675 112 T 1065 72" />
+              </circle>
+              <circle r="3.4" fill="#FFF7D6">
+                <animateMotion dur="7s" repeatCount="indefinite" path="M 255 162 Q 430 126 675 112 T 1065 72" />
+              </circle>
+
+              <text
+                x="430"
+                y="222"
+                fill="#F6E3A6"
+                fontSize="8.8"
+                fontWeight="800"
+                textAnchor="middle"
+                letterSpacing="1.6"
+              >
+                GLOBAL ROUTE TELEMETRY
+              </text>
+            </svg>
+
+            {/* Tight Gold-Bordered White Curve Crest for Logo (Zero blank white gap) */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 z-10 w-[206px] rounded-r-[110px] bg-[linear-gradient(180deg,#C89A3B,#F6E3A6)] sm:w-[270px] sm:rounded-r-[130px]"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 z-10 w-[200px] rounded-r-[110px] bg-white sm:w-[264px] sm:rounded-r-[130px]"
+            />
+
+            <div className="relative z-20 flex h-full w-[196px] items-center justify-center px-4 sm:w-[250px] sm:px-6">
+              <Image
+                src={siteConfig.logo.lightSurfaceSrc}
+                alt={siteConfig.logo.alt}
+                width={877}
+                height={545}
+                priority
+                className="h-auto w-[142px] sm:w-[190px] object-contain"
+              />
+            </div>
+          </div>
+        )}
 
         {/* 2. Design C Masterboard Body */}
         <div className="space-y-4 p-4 sm:p-6">

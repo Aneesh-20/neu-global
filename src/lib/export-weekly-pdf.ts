@@ -145,7 +145,8 @@ export async function exportWeeklyBulletinPdf(options: {
 
   const sections = groupWeeklyRows(rows, direction);
   const isOpt6 = headerTheme === "option6";
-  const topFixedMm = isOpt6 ? 63 : 79.5;
+  const isExportMultimodal = isOpt6 && direction === "export";
+  const topFixedMm = isExportMultimodal ? 77 : isOpt6 ? 63 : 79.5;
   const footerHeightMm = isOpt6 ? 30 : 42;
   const secBannerH = isOpt6 ? 6.2 : 6.6;
   const secGapMm = isOpt6 ? 2.0 : 1.6;
@@ -168,13 +169,19 @@ export async function exportWeeklyBulletinPdf(options: {
   const marginX = 8;
   const tableW = pageW - marginX * 2; // 194mm
 
-  const bannerUrl = isOpt6
-    ? "/images/ocean-bulletin-option6.jpg"
-    : "/images/weekly-bulletin-header.png";
+  const bannerUrl = isExportMultimodal
+    ? "/images/export-multimodal-header.jpg"
+    : isOpt6
+      ? "/images/ocean-bulletin-option6.jpg"
+      : "/images/weekly-bulletin-header.png";
 
   const [logo, bannerImg] = await Promise.all([
     loadImageAsset(siteConfig.logo.lightSurfaceSrc, 877, 545),
-    loadImageAsset(bannerUrl, 1376, 520),
+    loadImageAsset(
+      bannerUrl,
+      isExportMultimodal ? 2200 : 1376,
+      isExportMultimodal ? 800 : 520
+    ),
   ]);
 
   // Background Canvas
@@ -186,54 +193,97 @@ export async function exportWeeklyBulletinPdf(options: {
   doc.rect(0, 0, pageW, pageH, "F");
 
   if (isOpt6) {
-    // Option 6 Sun-Gilded Ocean Carrier & Compass Telemetry Header (Weekly Schedule Only)
-    if (bannerImg) {
-      const imgW = 168; // 168x44mm exact 1600:420 (3.81:1) aspect ratio
-      const imgH = 44;
-      doc.addImage(bannerImg.dataUrl, "JPEG", pageW - imgW, 0, imgW, imgH);
-    }
+    if (isExportMultimodal) {
+      // Ultra-HD Multimodal Export Header (Exact 2.75:1 aspect match -> 159.5 x 58mm)
+      const hdrH = 58;
+      doc.setFillColor(235, 240, 245);
+      doc.rect(0, 0, pageW, hdrH, "F");
+      if (bannerImg) {
+        const imgW = 159.5; // 159.5x58mm exact 2200:800 (2.75:1) aspect ratio
+        doc.addImage(bannerImg.dataUrl, "JPEG", pageW - imgW, 0, imgW, hdrH);
+      }
 
-    doc.setDrawColor(246, 227, 166);
-    doc.setLineWidth(0.35);
-    doc.setLineDashPattern([1.2, 1.4], 0);
-    doc.circle(86, 22, 13, "S");
-    doc.setDrawColor(124, 200, 255);
-    doc.setLineWidth(0.25);
-    doc.setLineDashPattern([2.2, 1.1], 0);
-    doc.circle(86, 22, 8.8, "S");
-    doc.setLineDashPattern([], 0);
-    doc.setDrawColor(246, 227, 166);
-    doc.setLineWidth(0.45);
-    doc.line(54, 28, 198, 13);
-    doc.setFillColor(246, 227, 166);
-    doc.circle(86, 22, 1.3, "F");
-    doc.setFillColor(255, 255, 255);
-    doc.circle(136, 19.5, 1.1, "F");
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(5.5);
-    doc.setTextColor(246, 227, 166);
-    doc.text("GLOBAL ROUTE TELEMETRY", 86, 39.5, { align: "center" });
+      // Subtle champagne-gold vector pin halos & orbital telemetry lines aligned with multimodal pins
+      const pdfPins = [
+        [113.5, 44.7],
+        [126.2, 52.7],
+        [157.4, 53.3],
+        [186.4, 45.6],
+        [199.9, 53.7],
+      ];
+      doc.setDrawColor(200, 154, 59);
+      doc.setLineWidth(0.32);
+      for (const [px, py] of pdfPins) {
+        doc.ellipse(px, py, 2.3, 0.85, "S");
+      }
 
-    // Tight Curved Gold-Trimmed White Logo Crest
-    doc.setFillColor(200, 154, 59);
-    doc.ellipse(27, 22, 28, 28, "F");
-    doc.rect(0, 0, 27, 44, "F");
-    doc.setFillColor(255, 255, 255);
-    doc.ellipse(26, 22, 27, 28, "F");
-    doc.rect(0, 0, 26, 44, "F");
-    doc.setFillColor(200, 154, 59);
-    doc.rect(0, 0, pageW, 1.0, "F");
-    doc.setFillColor(241, 245, 249);
-    doc.rect(0, 44, pageW, 8, "F");
+      // Tight Curved Gold-Trimmed White Logo Crest
+      doc.setFillColor(200, 154, 59);
+      doc.ellipse(27, 29, 29, 36, "F");
+      doc.rect(0, 0, 27, hdrH, "F");
+      doc.setFillColor(255, 255, 255);
+      doc.ellipse(26, 29, 28, 36, "F");
+      doc.rect(0, 0, 26, hdrH, "F");
+      doc.setFillColor(200, 154, 59);
+      doc.rect(0, 0, pageW, 1.0, "F");
+      doc.setFillColor(241, 245, 249);
+      doc.rect(0, hdrH, pageW, 8, "F");
 
-    if (logo) {
-      const logoH = 25;
-      const logoW = logoH * logo.aspectRatio;
-      doc.addImage(logo.dataUrl, "PNG", marginX + 1.5, 8.5, logoW, logoH);
+      if (logo) {
+        const logoH = 26;
+        const logoW = logoH * logo.aspectRatio;
+        doc.addImage(logo.dataUrl, "PNG", marginX + 1.5, 16, logoW, logoH);
+      }
+    } else {
+      // Option 6 Sun-Gilded Ocean Carrier & Compass Telemetry Header (Import Weekly Schedule)
+      if (bannerImg) {
+        const imgW = 168; // 168x44mm exact 1600:420 (3.81:1) aspect ratio
+        const imgH = 44;
+        doc.addImage(bannerImg.dataUrl, "JPEG", pageW - imgW, 0, imgW, imgH);
+      }
+
+      doc.setDrawColor(246, 227, 166);
+      doc.setLineWidth(0.35);
+      doc.setLineDashPattern([1.2, 1.4], 0);
+      doc.circle(86, 22, 13, "S");
+      doc.setDrawColor(124, 200, 255);
+      doc.setLineWidth(0.25);
+      doc.setLineDashPattern([2.2, 1.1], 0);
+      doc.circle(86, 22, 8.8, "S");
+      doc.setLineDashPattern([], 0);
+      doc.setDrawColor(246, 227, 166);
+      doc.setLineWidth(0.45);
+      doc.line(54, 28, 198, 13);
+      doc.setFillColor(246, 227, 166);
+      doc.circle(86, 22, 1.3, "F");
+      doc.setFillColor(255, 255, 255);
+      doc.circle(136, 19.5, 1.1, "F");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(5.5);
+      doc.setTextColor(246, 227, 166);
+      doc.text("GLOBAL ROUTE TELEMETRY", 86, 39.5, { align: "center" });
+
+      // Tight Curved Gold-Trimmed White Logo Crest
+      doc.setFillColor(200, 154, 59);
+      doc.ellipse(27, 22, 28, 28, "F");
+      doc.rect(0, 0, 27, 44, "F");
+      doc.setFillColor(255, 255, 255);
+      doc.ellipse(26, 22, 27, 28, "F");
+      doc.rect(0, 0, 26, 44, "F");
+      doc.setFillColor(200, 154, 59);
+      doc.rect(0, 0, pageW, 1.0, "F");
+      doc.setFillColor(241, 245, 249);
+      doc.rect(0, 44, pageW, 8, "F");
+
+      if (logo) {
+        const logoH = 25;
+        const logoW = logoH * logo.aspectRatio;
+        doc.addImage(logo.dataUrl, "PNG", marginX + 1.5, 8.5, logoW, logoH);
+      }
     }
 
     // DESIGN C Masterboard Title Bar & Milestone Timeline Rows
-    const ribY = 47;
+    const ribY = isExportMultimodal ? 61 : 47;
     const ribH = 12.5;
     doc.setFillColor(7, 20, 43);
     doc.roundedRect(marginX, ribY, tableW, ribH, 2, 2, "F");
