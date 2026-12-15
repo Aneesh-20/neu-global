@@ -32,9 +32,9 @@ const CORRIDOR_ACCENTS = ["#0398F0", "#04A6A8", "#C89A3B", "#0A2E6C"];
 
 export function WeeklyScheduleBoard() {
   const [schedules, setSchedules] = useState<WeeklyScheduleRecord[]>([]);
-  const [weekLabel, setWeekLabel] = useState("WEEK 50");
+  const [weekLabel, setWeekLabel] = useState("WEEK 51");
   const [loaded, setLoaded] = useState(false);
-  const [directionTab, setDirectionTab] = useState<"import" | "export">("import");
+  const [directionTab, setDirectionTab] = useState<"import" | "export">("export");
   const [vesselQuery, setVesselQuery] = useState("");
   const [exportingPdf, setExportingPdf] = useState(false);
 
@@ -70,6 +70,9 @@ export function WeeklyScheduleBoard() {
     [schedules]
   );
 
+  const exportWeekLabel = exportRows[0]?.weekLabel || weekLabel;
+  const importWeekLabel = importRows[0]?.weekLabel || "WEEK 50";
+  const activeWeekLabel = directionTab === "export" ? exportWeekLabel : importWeekLabel;
   const activeRows = directionTab === "import" ? importRows : exportRows;
 
   const filteredRows = useMemo(() => {
@@ -135,7 +138,7 @@ export function WeeklyScheduleBoard() {
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-display text-base font-bold sm:text-lg">
-                  LCL Import Schedule – {weekLabel}
+                  LCL Import Schedule – {importWeekLabel}
                 </span>
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
@@ -189,7 +192,7 @@ export function WeeklyScheduleBoard() {
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-display text-base font-bold sm:text-lg">
-                  LCL Export Schedule – {weekLabel}
+                  LCL Export Schedule – {exportWeekLabel}
                 </span>
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
@@ -232,8 +235,8 @@ export function WeeklyScheduleBoard() {
             onChange={(e) => setVesselQuery(e.target.value)}
             placeholder={
               directionTab === "import"
-                ? "Filter Week 50 Imports by port, region, or vessel..."
-                : "Filter Week 50 Exports by destination or vessel..."
+                ? `Filter ${importWeekLabel} Imports by port, region, or vessel...`
+                : `Filter ${exportWeekLabel} Exports by destination or vessel...`
             }
             className="w-full rounded-lg border border-slate-300 bg-slate-50/70 py-2 pl-9 pr-3 text-sm text-[#0B1D3A] focus:border-[#008CE6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#008CE6]/25"
           />
@@ -255,7 +258,7 @@ export function WeeklyScheduleBoard() {
               try {
                 await exportWeeklyBulletinPdf({
                   direction: directionTab,
-                  weekLabel,
+                  weekLabel: activeWeekLabel,
                   rows: filteredRows,
                   headerTheme: "option6",
                 });
@@ -402,8 +405,8 @@ export function WeeklyScheduleBoard() {
               </p>
               <h2 className="mt-0.5 font-display text-lg font-extrabold tracking-tight sm:text-2xl">
                 {directionTab === "import"
-                  ? `LCL IMPORT SAILING SCHEDULE · ${weekLabel}`
-                  : `LCL EXPORT SAILING SCHEDULE · ${weekLabel}`}
+                  ? `LCL IMPORT SAILING SCHEDULE · ${importWeekLabel}`
+                  : `LCL EXPORT SAILING SCHEDULE · ${exportWeekLabel}`}
               </h2>
             </div>
             <span className="inline-flex w-fit items-center rounded-full border border-[#C89A3B]/70 bg-[#C89A3B]/20 px-3.5 py-1 font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#F6E3A6]">
@@ -414,7 +417,7 @@ export function WeeklyScheduleBoard() {
           {/* Corridor Timeline Cards */}
           {filteredRows.length === 0 ? (
             <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
-              No {weekLabel} {directionTab} sailings match &ldquo;{vesselQuery}&rdquo;.
+              No {activeWeekLabel} {directionTab} sailings match &ldquo;{vesselQuery}&rdquo;.
             </div>
           ) : (
             <div className="space-y-4">
@@ -477,10 +480,10 @@ export function WeeklyScheduleBoard() {
                                 className="absolute left-[14%] right-[14%] top-[18px] h-[2px] bg-[linear-gradient(90deg,#C89A3B_0%,#0398F0_50%,#04A6A8_100%)]"
                               />
                               <div className="relative grid grid-cols-3 gap-2 text-center">
-                                {/* Milestone 1: CFS Closing */}
+                                {/* Milestone 1: STUFFING ON (Export) / CFS Closing (Import) */}
                                 <div className="flex flex-col items-center">
                                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#8A5C0C]">
-                                    CFS Closing
+                                    {directionTab === "export" ? "STUFFING ON" : "CFS Closing"}
                                   </span>
                                   <span className="mt-1 mb-1 h-3 w-3 rounded-full border-2 border-white bg-[#C89A3B] ring-1 ring-[#C89A3B]" />
                                   <span className="font-mono text-xs font-bold text-[#07142B]">

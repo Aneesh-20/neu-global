@@ -9,7 +9,7 @@ export interface WeeklyScheduleRecord extends ScheduleRecord {
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const WEEKLY_FILE = path.join(DATA_DIR, "weekly-schedule.json");
-const WEEKLY_REDIS_KEY = "nue:weekly-schedule:v1";
+const WEEKLY_REDIS_KEY = "nue:weekly-schedule:v2";
 
 /**
  * Returns all weekly sailing schedule records (backed by Upstash Redis when connected,

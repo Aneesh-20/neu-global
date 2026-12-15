@@ -100,6 +100,7 @@ export function groupWeeklyRows(
     "COLOMBO",
     "SINGAPORE",
     "PORT KLANG",
+    "HONG KONG",
     "LEAM CHABANG",
     "HO CHI MINH",
     "HAIPHONG",
@@ -343,11 +344,13 @@ export async function exportWeeklyBulletinPdf(options: {
         doc.setDrawColor(4, 166, 168);
         doc.line(x2, lineY, x3, lineY);
 
-        // Node 1: CFS Closing
+        // Node 1: STUFFING ON (Export) / CFS Closing (Import)
         doc.setFont("helvetica", "bold");
         doc.setFontSize(5.8);
         doc.setTextColor(138, 92, 12);
-        doc.text("CFS Closing", x1, curY + 3.0, { align: "center" });
+        doc.text(direction === "export" ? "STUFFING ON" : "CFS Closing", x1, curY + 3.0, {
+          align: "center",
+        });
         doc.setFillColor(200, 154, 59);
         doc.circle(x1, lineY, 1.35, "F");
         doc.setFont("courier", "bold");

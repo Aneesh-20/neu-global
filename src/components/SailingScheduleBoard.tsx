@@ -134,7 +134,7 @@ export function SailingScheduleBoard({
               href="/weekly-schedule"
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#F5A800]/60 bg-[#F5A800]/15 px-3.5 py-2 text-xs font-semibold text-[#9A5B00] transition hover:bg-[#F5A800] hover:text-[#071327]"
             >
-              Weekly Schedule (Week 50)
+              Weekly Schedule (Week 51)
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
             <Link

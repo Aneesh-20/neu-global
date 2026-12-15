@@ -6,17 +6,17 @@ import { WeeklyScheduleBoard } from "@/components/WeeklyScheduleBoard";
 import { CtaBanner } from "@/components/CtaBanner";
 
 export const metadata: Metadata = {
-  title: "Weekly Schedule (Week 50)",
-  description: `Week 50 LCL Export (ex-Chennai) and LCL Direct Import sailing schedules, CFS closing dates, ETD, and ETA operated by ${siteConfig.companyName}.`,
+  title: "Weekly Schedule (Week 51)",
+  description: `Weekly LCL Export (Week 51 ex-Chennai via TRIWAY CFS) and LCL Direct Import sailing schedules, stuffing/CFS dates, ETD, and ETA operated by ${siteConfig.companyName}.`,
 };
 
 export default function WeeklySchedulePage() {
   return (
     <>
       <PageHeader
-        eyebrow="Weekly LCL Bulletin · Week 50"
+        eyebrow="Weekly LCL Bulletin · Week 51"
         title="Weekly Sailing Schedule"
-        description="Browse Week 50 LCL Export (ex-Chennai via TRIWAY CFS) and Direct LCL Import consolidations across China, Far-East, Europe, and U.S.A into Chennai."
+        description="Browse Week 51 LCL Export (ex-Chennai via TRIWAY CFS) and Direct LCL Import consolidations across China, Far-East, Europe, and U.S.A into Chennai."
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Weekly Schedule" }]}
         secondaryActionLabel="Sailing Schedule"
         secondaryActionHref="/track-shipment"
