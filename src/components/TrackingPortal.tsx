@@ -10,7 +10,7 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
-  FileDown,
+  ImageDown,
   Info,
   Loader2,
   MapPin,
@@ -22,7 +22,7 @@ import {
   Truck,
 } from "lucide-react";
 import { sampleShipments } from "@/data/logistics";
-import { exportSailingSchedulePdf } from "@/lib/export-schedule-pdf";
+import { exportSailingScheduleImage } from "@/lib/export-schedule-image";
 import type { ScheduleRecord } from "@/lib/schedule-store";
 import type { ShipmentRecord } from "@/lib/tracking-store";
 
@@ -702,7 +702,7 @@ export function TrackingPortal() {
                       onClick={async () => {
                         setExportingPdf(true);
                         try {
-                          await exportSailingSchedulePdf(routeSchedules, {
+                          await exportSailingScheduleImage(routeSchedules, {
                             pol: displayedRoute.origin,
                             pod: displayedRoute.destination,
                           });
@@ -715,9 +715,9 @@ export function TrackingPortal() {
                       {exportingPdf ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       ) : (
-                        <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                        <ImageDown className="h-3.5 w-3.5" aria-hidden="true" />
                       )}
-                      Export PDF
+                      Export Image
                     </button>
                     <span className="rounded-full border border-[#04A6A8]/50 bg-[#04A6A8]/20 px-3 py-1 font-mono text-[11px] font-semibold text-[#5EEAD4]">
                       ACTIVE SCHEDULE

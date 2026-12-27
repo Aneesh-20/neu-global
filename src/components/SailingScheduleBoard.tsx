@@ -8,12 +8,12 @@ import {
   ArrowRight,
   ArrowUpRight,
   Calendar,
-  FileDown,
+  ImageDown,
   Loader2,
   Search,
   Ship,
 } from "lucide-react";
-import { exportSailingSchedulePdf } from "@/lib/export-schedule-pdf";
+import { exportSailingScheduleImage } from "@/lib/export-schedule-image";
 import type { ScheduleRecord } from "@/lib/schedule-store";
 
 interface SailingScheduleBoardProps {
@@ -458,7 +458,7 @@ export function SailingScheduleBoard({
                 onClick={async () => {
                   setExportingPdf(true);
                   try {
-                    await exportSailingSchedulePdf(filtered, {
+                    await exportSailingScheduleImage(filtered, {
                       pol: directionTab === "export" ? "CHENNAI" : selectedPol,
                       pod: directionTab === "import" ? "CHENNAI" : selectedPod,
                     });
@@ -471,9 +471,9 @@ export function SailingScheduleBoard({
                 {exportingPdf ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ImageDown className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
-                Export PDF
+                Export Image
               </button>
             ) : null}
             <Link
