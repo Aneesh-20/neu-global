@@ -208,8 +208,8 @@ export async function exportSailingSchedulePdf(
       30
     );
 
-    // Logo Navy Ribbon Banner (#042D6E)
-    doc.setFillColor(4, 45, 110);
+    // Top Midnight Navy Ribbon Banner (#07142B)
+    doc.setFillColor(7, 20, 43);
     doc.rect(marginX, 36, contentWidth, 11, "F");
 
     doc.setFont("helvetica", "bold");
@@ -245,8 +245,8 @@ export async function exportSailingSchedulePdf(
       });
     }
 
-    // Bottom Navy Disclaimer & GST Bar
-    doc.setFillColor(4, 45, 110);
+    // Bottom Midnight Navy Disclaimer & GST Bar (#07142B)
+    doc.setFillColor(7, 20, 43);
     doc.roundedRect(marginX, 186, contentWidth, 15, 2, 2, "F");
 
     doc.setFont("helvetica", "bold");
@@ -303,15 +303,14 @@ export async function exportSailingSchedulePdf(
 
     // Left Zone: Vessel + Voyage + Route
     const lx = cardX + 7;
-    const weekPart = row.week ? ` · ${row.week}` : "";
     doc.setFont("helvetica", "bold");
     doc.setFontSize(6.8);
     doc.setTextColor(3, 152, 240);
-    doc.text(`VESSEL #${i + 1}${weekPart}`, lx, cardY + 6.5);
+    doc.text(`VESSEL #${i + 1}`, lx, cardY + 6.5);
 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(12);
-    doc.setTextColor(isBlank ? 100 : 4, isBlank ? 116 : 45, isBlank ? 139 : 110);
+    doc.setTextColor(isBlank ? 100 : 7, isBlank ? 116 : 20, isBlank ? 139 : 43);
     doc.text(truncateText(vessel, 26), lx, cardY + 13.5);
 
     // Voyage pill
@@ -357,7 +356,7 @@ export async function exportSailingSchedulePdf(
 
     doc.setFont("courier", "bold");
     doc.setFontSize(10);
-    doc.setTextColor(4, 45, 110);
+    doc.setTextColor(7, 20, 43);
     const cfsDisplay =
       cfs.weekday !== "—" ? `${cfs.weekday} · ${cfs.formatted}` : cfs.formatted;
     doc.text(cfsDisplay, node1X - 2.5, cardY + 19.2);
