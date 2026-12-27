@@ -172,8 +172,9 @@ export async function exportSailingScheduleImage(
     const startRow = partIdx * maxCardsPerImage;
     const chunk = rows.slice(startRow, startRow + maxCardsPerImage);
     const lastCardBottom = cardsStartY + (chunk.length - 1) * cardStep + cardH;
-    const footerY = chunk.length <= 4 ? 1503 : lastCardBottom + 48;
-    const canvasH = chunk.length <= 4 ? 1697 : footerY + 122 + 72;
+    const footerH = 84;
+    const footerY = chunk.length <= 4 ? 1522 : lastCardBottom + 44;
+    const canvasH = chunk.length <= 4 ? 1678 : footerY + footerH + 72;
 
     const canvas = document.createElement("canvas");
     canvas.width = canvasW;
@@ -432,10 +433,10 @@ export async function exportSailingScheduleImage(
       ctx.fillText(arrivalSub, node3X - 64, cardY + 196);
     }
 
-    // Bottom Midnight Navy Disclaimer & GST Bar (#07142B)
+    // Bottom Midnight Navy Disclaimer Bar (#07142B)
     ctx.fillStyle = "#07142B";
     ctx.beginPath();
-    ctx.roundRect(marginX, footerY, contentW, 122, 16);
+    ctx.roundRect(marginX, footerY, contentW, footerH, 16);
     ctx.fill();
 
     ctx.font = `700 23px ${sansFont}`;
@@ -443,15 +444,7 @@ export async function exportSailingScheduleImage(
     ctx.fillText(
       "*Above Sailing Schedule is subject to change with or without prior notice. Pre-booking & VGM required prior to CFS Cut-Off.",
       marginX + 48,
-      footerY + 48
-    );
-
-    ctx.font = `500 22px ${sansFont}`;
-    ctx.fillStyle = "#CBD5E1";
-    ctx.fillText(
-      `GST Reg: No. 177-E, Melvenkatapuram, Shop No. 8, Jambukulam Koot Road, Sholingur Taluka, Ranipet Dist., TN 631102   ·   ${siteConfig.contact.phone}`,
-      marginX + 48,
-      footerY + 92
+      footerY + 50
     );
 
     const blob = await new Promise<Blob | null>((resolve) =>

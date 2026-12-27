@@ -245,9 +245,9 @@ export async function exportSailingSchedulePdf(
       });
     }
 
-    // Bottom Midnight Navy Disclaimer & GST Bar (#07142B)
+    // Bottom Midnight Navy Disclaimer Bar (#07142B)
     doc.setFillColor(7, 20, 43);
-    doc.roundedRect(marginX, 186, contentWidth, 15, 2, 2, "F");
+    doc.roundedRect(marginX, 187, contentWidth, 11, 2, 2, "F");
 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(7.1);
@@ -255,16 +255,7 @@ export async function exportSailingSchedulePdf(
     doc.text(
       "*Above Sailing Schedule is subject to change with or without prior notice. Pre-booking & VGM required prior to CFS Cut-Off.",
       marginX + 6,
-      192
-    );
-
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7.0);
-    doc.setTextColor(203, 213, 225);
-    doc.text(
-      `GST Reg: No. 177-E, Melvenkatapuram, Shop No. 8, Jambukulam Koot Road, Sholingur Taluka, Ranipet Dist., TN 631102   ·   ${siteConfig.contact.phone}`,
-      marginX + 6,
-      197.5
+      194
     );
   };
 
