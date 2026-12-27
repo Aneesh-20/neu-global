@@ -84,6 +84,7 @@ export function groupWeeklyRows(
       "GENOA",
       "LONDON GATEWAY",
       "LONDON GATE",
+      "FELIXSTOWE",
       "ROTTERDAM",
       "NEW YORK",
       "ATLANTA",
@@ -98,6 +99,7 @@ export function groupWeeklyRows(
 
   const asiaPods = new Set([
     "COLOMBO",
+    "CHITTAGONG",
     "SINGAPORE",
     "PORT KLANG",
     "HONG KONG",
@@ -106,15 +108,33 @@ export function groupWeeklyRows(
     "HAIPHONG",
     "BUSAN",
     "SHANGHAI",
+    "JAKARTA",
+    "SEMARANG",
+    "SURABAYA",
+    "NORTH MANILA",
+    "SOUTH MANILA",
+  ]);
+  const australiaPods = new Set([
+    "SYDNEY",
+    "MELBOURNE",
+    "FREMENTLE",
+    "FREMANTLE",
+    "BRISBANE",
   ]);
   const asiaRows = rows.filter((r) => asiaPods.has(r.pod.toUpperCase()));
-  const europeRows = rows.filter((r) => !asiaPods.has(r.pod.toUpperCase()));
+  const australiaRows = rows.filter((r) => australiaPods.has(r.pod.toUpperCase()));
+  const westRows = rows.filter(
+    (r) => !asiaPods.has(r.pod.toUpperCase()) && !australiaPods.has(r.pod.toUpperCase())
+  );
   const sections: WeeklySectionGroup[] = [];
   if (asiaRows.length > 0) {
     sections.push({ title: "SOUTH ASIA & FAR-EAST", rows: asiaRows });
   }
-  if (europeRows.length > 0) {
-    sections.push({ title: "EUROPE & UK", rows: europeRows });
+  if (australiaRows.length > 0) {
+    sections.push({ title: "AUSTRALIA & PACIFIC", rows: australiaRows });
+  }
+  if (westRows.length > 0) {
+    sections.push({ title: "EUROPE, UK & NORTH AMERICA", rows: westRows });
   }
   return sections;
 }

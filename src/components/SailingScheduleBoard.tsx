@@ -28,6 +28,7 @@ export function SailingScheduleBoard({
   const [schedules, setSchedules] = useState<ScheduleRecord[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [directionTab, setDirectionTab] = useState<"import" | "export">("import");
+  const [exportServiceFilter, setExportServiceFilter] = useState<"all" | "direct" | "transshipment">("all");
   const [selectedPol, setSelectedPol] = useState("ALL");
   const [selectedPod, setSelectedPod] = useState("ALL");
   const [vesselQuery, setVesselQuery] = useState("");
@@ -90,11 +91,19 @@ export function SailingScheduleBoard({
   const filtered = useMemo(() => {
     const q = vesselQuery.trim().toLowerCase();
     return activeRows.filter((row) => {
+      if (directionTab === "export" && exportServiceFilter !== "all") {
+        const ts = row.serviceType === "transshipment" || Boolean(row.via);
+        if (exportServiceFilter === "transshipment" && !ts) return false;
+        if (exportServiceFilter === "direct" && ts) return false;
+      }
       if (selectedPol !== "ALL" && row.pol !== selectedPol) return false;
       if (selectedPod !== "ALL" && row.pod !== selectedPod) return false;
       if (
         q &&
         !row.vesselVoyage.toLowerCase().includes(q) &&
+        !(row.connectionVessel || "").toLowerCase().includes(q) &&
+        !(row.via || "").toLowerCase().includes(q) &&
+        !(row.week || "").toLowerCase().includes(q) &&
         !row.pol.toLowerCase().includes(q) &&
         !row.pod.toLowerCase().includes(q) &&
         !(row.stuffingAt || "").toLowerCase().includes(q)
@@ -103,7 +112,7 @@ export function SailingScheduleBoard({
       }
       return true;
     });
-  }, [activeRows, selectedPol, selectedPod, vesselQuery]);
+  }, [activeRows, directionTab, exportServiceFilter, selectedPol, selectedPod, vesselQuery]);
 
   // Only visible when schedule details exist
   if (!loaded || schedules.length === 0) {
@@ -154,6 +163,7 @@ export function SailingScheduleBoard({
           type="button"
           onClick={() => {
             setDirectionTab("import");
+            setExportServiceFilter("all");
             setSelectedPol("ALL");
             setSelectedPod("ALL");
             setVesselQuery("");
@@ -194,7 +204,7 @@ export function SailingScheduleBoard({
                   directionTab === "import" ? "text-sky-200" : "text-slate-500"
                 }`}
               >
-                Inbound LCL / FCL into Chennai · {importPolCount} Origin Ports
+                JAN 2027 · Inbound LCL / FCL into Chennai · {importPolCount} Origin Ports
               </p>
             </div>
           </div>
@@ -210,6 +220,7 @@ export function SailingScheduleBoard({
           type="button"
           onClick={() => {
             setDirectionTab("export");
+            setExportServiceFilter("all");
             setSelectedPol("ALL");
             setSelectedPod("ALL");
             setVesselQuery("");
@@ -250,7 +261,7 @@ export function SailingScheduleBoard({
                   directionTab === "export" ? "text-teal-200" : "text-slate-500"
                 }`}
               >
-                Ex-Chennai outbound · {exportPodCount} Destinations · TRIWAY CFS
+                JAN 2027 · Ex-Chennai Direct & Transshipment · {exportPodCount} Destinations
               </p>
             </div>
           </div>
@@ -332,7 +343,32 @@ export function SailingScheduleBoard({
         </div>
 
         {/* Quick Port Chips */}
-        <div className="mt-3.5 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3">
+        <div className="mt-3.5 space-y-2.5 border-t border-slate-100 pt-3">
+          {directionTab === "export" ? (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  { id: "all", label: "All Export Lanes" },
+                  { id: "direct", label: "Direct Sailings" },
+                  { id: "transshipment", label: "Transshipment (Via Hub)" },
+                ] as const
+              ).map((mode) => (
+                <button
+                  key={mode.id}
+                  type="button"
+                  onClick={() => setExportServiceFilter(mode.id)}
+                  className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                    exportServiceFilter === mode.id
+                      ? "border-[#042D6E] bg-[#042D6E] text-white"
+                      : "border-slate-200 bg-white text-slate-600 hover:border-[#04A6A8]/50 hover:text-[#042D6E]"
+                  }`}
+                >
+                  {mode.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+          <div className="flex flex-wrap items-center gap-1.5">
           {directionTab === "export" ? (
             <>
               <button
@@ -390,6 +426,7 @@ export function SailingScheduleBoard({
               ))}
             </>
           )}
+          </div>
         </div>
       </div>
 
@@ -475,7 +512,9 @@ export function SailingScheduleBoard({
                   <th className="px-4 py-3.5 font-semibold">POL</th>
                   <th className="px-4 py-3.5 font-semibold">POD</th>
                   <th className="px-4 py-3.5 font-semibold">Vessel / Voyage</th>
-                  <th className="px-4 py-3.5 font-semibold">CFS (Closing)</th>
+                  <th className="px-4 py-3.5 font-semibold">
+                    {directionTab === "export" ? "Stuffing On" : "CFS (Closing)"}
+                  </th>
                   {showStuffingCol ? (
                     <th className="px-4 py-3.5 font-semibold">Stuffing At</th>
                   ) : null}
@@ -487,34 +526,69 @@ export function SailingScheduleBoard({
               <tbody className="divide-y divide-slate-100">
                 {visibleRows.map((row) => {
                   const dir = getRowDirection(row);
+                  const isBlank =
+                    row.vesselVoyage.toUpperCase() === "BLANK SAILING" ||
+                    row.cfsClosing.toUpperCase() === "BLANK SAILING";
                   return (
                     <tr key={row.id} className="hover:bg-[#F7FAFF] transition-colors">
                       <td className="whitespace-nowrap px-4 py-3.5 font-semibold text-[#042D6E]">
-                        <span className="inline-flex items-center gap-1.5">
-                          <Anchor className="h-3.5 w-3.5 text-[#0398F0]" aria-hidden="true" />
-                          {row.pol}
-                          <span
-                            className={`ml-1 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                              dir === "export"
-                                ? "bg-[#04A6A8]/15 text-[#037577]"
-                                : "bg-[#0398F0]/15 text-[#0277C2]"
-                            }`}
-                          >
-                            {dir}
+                        <div className="flex flex-col gap-0.5">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Anchor className="h-3.5 w-3.5 text-[#0398F0]" aria-hidden="true" />
+                            {row.pol}
+                            <span
+                              className={`ml-1 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                                dir === "export"
+                                  ? "bg-[#04A6A8]/15 text-[#037577]"
+                                  : "bg-[#0398F0]/15 text-[#0277C2]"
+                              }`}
+                            >
+                              {dir}
+                            </span>
                           </span>
-                        </span>
+                          {row.week ? (
+                            <span className="pl-5 font-mono text-[10px] font-semibold text-slate-500">
+                              {row.week}
+                            </span>
+                          ) : null}
+                        </div>
                       </td>
                       <td className="whitespace-nowrap px-4 py-3.5 font-semibold text-[#042D6E]">
-                        {row.pod}
+                        <div className="flex flex-col gap-0.5">
+                          <span>{row.pod}</span>
+                          {row.via ? (
+                            <span className="inline-flex w-fit items-center rounded bg-[#FBA403]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#9A5B00]">
+                              via {row.via}
+                            </span>
+                          ) : null}
+                        </div>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-semibold text-[#042D6E]">
-                        {row.vesselVoyage}
+                      <td className="px-4 py-3.5 font-mono text-xs font-semibold text-[#042D6E]">
+                        {isBlank ? (
+                          <span className="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                            BLANK SAILING
+                          </span>
+                        ) : (
+                          <div className="space-y-0.5">
+                            <div className="whitespace-nowrap">{row.vesselVoyage}</div>
+                            {row.connectionVessel ? (
+                              <div className="whitespace-nowrap text-[10px] font-medium text-[#037577]">
+                                Conn: {row.connectionVessel}
+                                {row.connectionEtd ? ` · ETD ${row.connectionEtd}` : ""}
+                              </div>
+                            ) : null}
+                          </div>
+                        )}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-[#9A5B00]">
-                        <span className="inline-flex items-center gap-1 rounded-md bg-[#FBA403]/15 px-2.5 py-0.5 font-semibold ring-1 ring-[#FBA403]/40">
-                          <Calendar className="h-3 w-3 text-[#D48400]" aria-hidden="true" />
-                          {row.cfsClosing}
-                        </span>
+                        {isBlank ? (
+                          <span className="text-slate-400">—</span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 rounded-md bg-[#FBA403]/15 px-2.5 py-0.5 font-semibold ring-1 ring-[#FBA403]/40">
+                            <Calendar className="h-3 w-3 text-[#D48400]" aria-hidden="true" />
+                            {row.cfsClosing}
+                          </span>
+                        )}
                       </td>
                       {showStuffingCol ? (
                         <td className="whitespace-nowrap px-4 py-3.5 text-xs font-medium text-slate-700">

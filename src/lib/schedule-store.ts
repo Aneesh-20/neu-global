@@ -12,19 +12,35 @@ export interface ScheduleRecord {
   eta: string;
   stuffingAt?: string;
   direction?: "import" | "export";
+  week?: string;
+  serviceType?: "direct" | "transshipment";
+  via?: string;
+  viaEta?: string;
+  connectionVessel?: string;
+  connectionEtd?: string;
   updatedAt: string;
 }
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const SCHEDULE_FILE = path.join(DATA_DIR, "schedules.json");
-const SCHEDULE_REDIS_KEY = "nue:schedules:v1";
+const SCHEDULE_REDIS_KEY = "nue:schedules:v2";
 
-function makeScheduleKey(item: Pick<ScheduleInput, "pol" | "pod" | "vesselVoyage">): string {
+function makeScheduleKey(
+  item: Pick<ScheduleInput, "pol" | "pod" | "vesselVoyage"> & {
+    cfsClosing?: string;
+    week?: string;
+    via?: string;
+  }
+): string {
   return [
     item.pol.trim().toUpperCase(),
     item.pod.trim().toUpperCase(),
+    item.via ? `VIA-${item.via.trim().toUpperCase()}` : "",
+    item.week ? item.week.trim().toUpperCase() : "",
     item.vesselVoyage.trim().toUpperCase(),
+    item.cfsClosing ? item.cfsClosing.trim().toUpperCase() : "",
   ]
+    .filter(Boolean)
     .join("::")
     .replace(/[^A-Z0-9:/-]+/g, "-");
 }
@@ -60,7 +76,12 @@ export async function upsertManySchedules(
     const vesselVoyage = item.vesselVoyage.trim();
     if (!pol || !pod || !vesselVoyage) continue;
 
-    const key = makeScheduleKey({ pol, pod, vesselVoyage });
+    const key = makeScheduleKey({
+      pol,
+      pod,
+      vesselVoyage,
+      cfsClosing: item.cfsClosing,
+    });
     const prev = byKey.get(key);
     if (prev) updated += 1;
     else added += 1;
